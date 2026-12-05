@@ -9,6 +9,8 @@
 <link rel="icon" href="./assets/simbolo.png">
 <link rel="preload" as="image" href="./assets/portada.webp">
 <link rel="stylesheet" href="./estilos.css"><title>Te Acompaño · Tu bienestar es lo primero</title>
+<link rel="stylesheet" href="./expo.css">
+<script type="module" src="./js/expo.js"></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
@@ -31,7 +33,7 @@
 <form id="hero-search"><label for="hero-q">Buscar un centro de salud</label>
 <div class="searchbox"><span data-icon="search" data-size="22"></span><input id="hero-q" type="search" autocomplete="off" aria-describedby="search-status" placeholder="Nombre de la sede o distrito"><button class="btn primary" type="submit" disabled>Buscar</button>
 </div><p id="search-status" class="micro" role="status">Escribe el nombre del centro o su distrito.</p><div id="suggestions" hidden></div>
-</form><button class="location" data-action="locate"><span data-icon="near" data-size="17"></span>Usar mi ubicación</button>
+</form><button class="location" data-action="locate"><span data-icon="near" data-size="17"></span>Usar mi ubicación</button><a class="text-btn" href="#expo">Probar el recorrido de citas y farmacia</a>
 <p class="micro" id="geo-msg" role="status">
 </p>
 </div>
@@ -46,6 +48,17 @@
 <div class="quick-grid">
 <button class="quick-card" data-action="book"><span class="tile" data-icon="calendar"></span>Pedir una cita médica</button><a class="quick-card" href="#centros"><span class="tile" data-icon="center"></span>Buscar centros de salud</a><button class="quick-card" data-action="requirements"><span class="tile" data-icon="list"></span>Ver requisitos</button><a class="quick-card" href="#ayuda"><span class="tile" data-icon="help"></span>Necesito ayuda</a>
 </div>
+</section>
+<section id="expo" class="wrap section expo" aria-labelledby="expo-title">
+<p class="eyebrow">Demostración interactiva</p><h2 id="expo-title">De la cita al recojo</h2>
+<p>Compara sedes y ensaya una atención completa. Los turnos, la ocupación, el tráfico y los pedidos de esta sección son simulados.</p>
+<form id="expo-form" class="expo-grid">
+<label>Servicio<select name="service"></select></label><label>Distrito de partida<select name="district"></select></label>
+<label>Fecha<input name="date" type="date" required></label><label>Solicito la cita<select name="patient"><option>Para mí</option><option>Para un familiar</option></select></label>
+<button class="btn primary">Comparar sedes y fechas</button>
+</form>
+<p id="expo-status" role="status"></p><div id="expo-results" class="expo-grid"></div><div id="expo-map"></div>
+<div id="expo-case" class="expo-case" aria-live="polite"></div>
 </section>
 <section id="servicios" class="band">
 <div class="wrap">
