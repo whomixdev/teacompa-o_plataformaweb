@@ -39,46 +39,71 @@ function sources(c) {
 export function siteDetails(c) {
     return '<div class="box stack"><div><p class="type-label">' + esc(c.district) + '</p><h3>' + esc(c.name) + '</h3><p>' + esc(c.address) + '</p></div><div><strong>Horario publicado</strong><p>' + esc(c.hours) + '</p></div><div><strong>Cómo solicitar atención</strong><p>' + esc(c.booking) + '</p></div>' + (c.phone ? '<p>Teléfono · ' + esc(c.phone) + '</p>' : '') + (c.notes ? '<p>' + esc(c.notes) + '</p>' : '') + sources(c) + '</div>';
 }
+import { plan, channels, patients, stages } from './plan.js';
+export function verification(c) {
+    const item=channels[c.id];
+    return item ? external(item[1],item[0])+' · Verificación del trámite: 19 dic 2026' : 'Fecha de verificación de la sede no disponible.';
+}
 export function guide(kind, initial = {}, save) {
-    const book = kind === 'book';
-    const c = findSite(initial.center);
-    const service = c?.services.includes(initial.service) ? initial.service : '';
-    const mode = initial.mode || '';
-    view(book ? 'Pedir una cita médica' : 'Ver requisitos', '<p class="sub">' + (book ? 'Elige dónde y por qué servicio te atenderás. La sede confirma los cupos y la fecha.' : 'Elige tu cobertura para revisar los pasos. Puedes añadir una sede y el servicio que necesitas.') + '</p><form class="stack"><div class="form-grid">' + select('center', 'Establecimiento', facilities.map(s => [s.id,s.name]),c?.id,'Elige una sede') + '<label>Servicio<select name="service"></select></label>' + select('mode','Cobertura o forma de pago',insuranceOptions,mode,'Elige una opción') + '</div><div id="guide-info" class="stack" aria-live="polite"></div></form>', {
-        change(e) { refresh(e.target.name === 'center'); },
-        speak() {
-            const g = coverageGuide[form.elements.mode.value];
-            if (!g) return;
-            speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance([g.text,...g.steps].join('. '));
-            u.lang='es-PE'; speechSynthesis.speak(u);
-        },
-        route() { routing(findSite($('[name=center]').value)); },
-        save() { const f = formData($('#dialog form')); save(f); }
-    });
-    const form = $('#dialog form');
-    if (!book) form.elements.center.required = false;
-    function refresh(resetService) {
-        const site = findSite(form.elements.center.value);
-        const services = form.elements.service;
-        const current = resetService ? '' : services.value || service;
-        services.innerHTML = '<option value="">Elige un servicio</option>' + (site?.services || []).map(s => '<option ' + (s === current ? 'selected' : '') + '>' + esc(s) + '</option>').join('');
-        services.disabled = !site;
-        const selected = form.elements.mode.value;
-        const g = coverageGuide[selected];
-        let html = '';
-        if (g) html += '<div><h3>' + esc(selected) + '</h3><p>' + esc(g.text) + '</p><ul class="inline-list">' + g.steps.map(s=>'<li>'+esc(s)+'</li>').join('') + '</ul>' + external(g.url,'Consultar guía oficial de cobertura') + '</div>';
-        if (site) {
-            html += siteDetails(site);
-            const hours = site.serviceHours?.[services.value];
-            if (hours) html += '<p class="notice"><strong>Horario de ' + esc(services.value) + '</strong><br>' + esc(hours) + '</p>';
+    const book=kind==='book';
+    const c=findSite(initial.center);
+    view(book?'Preparar una cita':'Ver requisitos',
+        '<p class="sub">Elige para quién es la visita y revisa qué llevar. Solo el establecimiento confirma la cita.</p>'+
+        '<form class="stack"><div class="form-grid">'+
+        select('who','¿Para quién?',patients,initial.who)+select('stage','Tipo de atención',stages,initial.stage)+
+        select('center','Establecimiento',facilities.map(s=>[s.id,s.name]),c?.id,'Elige una sede')+
+        '<label>Servicio<select name="service"></select></label>'+
+        select('mode','Cobertura o forma de pago',insuranceOptions,initial.mode,'Elige una opción')+
+        '</div><div id="guide-info" class="stack" aria-live="polite"></div></form>',{
+            change:e=>refresh(e.target.name==='center'),
+            speak(){
+                speechSynthesis.cancel();
+                const voice=new SpeechSynthesisUtterance($('#plan').innerText);
+                voice.lang='es-PE'; speechSynthesis.speak(voice);
+            },
+            stop:()=>speechSynthesis.cancel(),
+            save:()=>save(formData(form))
+        });
+    const form=$('#dialog form'), fields=form.elements;
+    form.onsubmit=e=>e.preventDefault();
+    fields.center.required=book;
+    function refresh(rebuild){
+        window.speechSynthesis?.cancel();
+        const site=findSite(fields.center.value);
+        if(rebuild){
+            const value=fields.service.value || initial.service;
+            if(site?.modes.length===1 && !fields.mode.value) fields.mode.value=site.modes[0];
+            fields.service.innerHTML='<option value="">Elige un servicio</option>'+(site?.services||[]).map(s=>'<option '+(s===value || site.services.length===1?'selected':'')+'>'+esc(s)+'</option>').join('');
+            fields.service.disabled=!site;
         }
-        if (!book && g && 'speechSynthesis' in window) html += btn('Escuchar los requisitos','speak');
-        if (site && selected && !site.modes.includes(selected)) html += '<p class="notice">Esta sede no publica un convenio para la cobertura elegida. Verifícalo con admisión y con tu aseguradora.</p>';
-        if (site && book && services.value) html += '<p class="notice">Para ' + esc(services.value) + ', confirma el turno por el canal de la sede antes de acudir.</p><div class="actions">' + external(site.bookingUrl || site.source, 'Consultar canal oficial', 'btn primary') + btn('Cómo llegar','route') + (selected ? btn('Ya tengo cita · guardar mi visita','save') : '') + '</div>';
-        else if (site) html += '<div class="actions">' + btn('Cómo llegar','route') + '</div>';
-        $('#guide-info').innerHTML = html;
+        const f=formData(form), g=coverageGuide[f.mode];
+        const {steps,mismatch}=plan(site,f);
+        const channel=site && channels[site.id];
+        let html='';
+        if(site || g){
+            const heading=[f.service,f.mode].filter(Boolean).join(' · ') || 'Preparar la visita';
+            html='<section class="plan" id="plan"><p class="eyebrow">'+esc(fields.who.selectedOptions[0].text)+' · '+esc(fields.stage.selectedOptions[0].text)+'</p><h3>'+esc(heading)+'</h3>';
+            if(site) html+='<p>'+esc(site.name)+' · '+esc(site.address)+', '+esc(site.district)+'</p>';
+            if(mismatch) html+='<p class="notice">Cobertura sin confirmar para esta sede.</p>';
+            html+='<h4>Antes de salir</h4><ol>'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>';
+            if(site){
+                const hours=site.serviceHours?.[f.service];
+                html+='<p><strong>'+esc(hours?f.service:'Horario de referencia')+'</strong> · '+esc(hours || site.hours || 'Sin horario publicado')+'</p>';
+                if(!hours && f.service) html+='<p>Confirma el turno de '+esc(f.service)+' con la sede.</p>';
+                if(!mismatch && (!channel || site.id==='policlinico-los-proceres')) html+='<p>'+esc(site.booking)+'</p>';
+                if(site.phone) html+='<p>Contacto · '+esc(site.phone)+'</p>';
+                html+='<p class="micro">Costo sin confirmar. '+verification(site)+'</p>';
+            }
+            html+='</section>';
+            if('speechSynthesis' in window) html+='<div class="actions">'+btn('Escuchar mi guía','speak')+btn('Detener','stop')+'</div>';
+            if(g) html+='<details><summary>Más sobre '+esc(f.mode)+'</summary><p>'+esc(g.text)+'</p><ul>'+g.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>'+external(g.url,'Consultar cobertura oficial')+'</details>';
+            if(site) {
+                html+='<div class="actions">'+external(channel?.[1] || site.bookingUrl || site.source,'Ver canal oficial','btn primary')+external(mapsUrl(site),'Cómo llegar','btn outline')+
+                    (f.mode && f.service && save?btn('Ya tengo cita · guardar visita','save'):'')+'</div>'+
+                    '<details><summary>Ficha completa y fuentes de la sede</summary>'+siteDetails(site)+'</details>';
+            }
+        }
+        $('#guide-info').innerHTML=html;
     }
-    form.onsubmit = e => e.preventDefault();
-    refresh(false);
+    refresh(true);
 }

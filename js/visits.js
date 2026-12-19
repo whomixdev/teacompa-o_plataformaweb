@@ -1,3 +1,4 @@
+import { plan } from './plan.js';
 import { $, btn, field, view, formData, fact, esc, state, error } from './ui.js';
 import { access } from './account.js';
 import { appointments, saveVisit, updateChecklist } from './storage.js';
@@ -6,13 +7,13 @@ import { showSlot } from './data.js';
 import { consultation as legacy } from './consult.js';
 const tasks=['Revisé los requisitos de la sede','Preparé los documentos que me indicaron','Coordiné la ruta y el acompañamiento'];
 export function saveAppointment(f) {
-    const resume={action:'save',selection:f};
+    const family=Boolean(f.who && f.who!=='self'); const resume={action:'save',selection:f};
     return access(p=>{
         const c=findSite(f.center);
         if(!c) return;
-        view('Guardar mi visita','<p class="sub">Anota la fecha y la hora que la sede ya te confirmó. Esta ficha es tu recordatorio personal.</p>' + fact([['Sede',c.name],['Servicio',f.service],['Cobertura',f.mode]]) + '<form class="stack"><div class="form-grid">' + field('patient','Nombre del paciente',p.name,'required maxlength="120"') + field('companion','Acompañante (opcional)',p.family,'maxlength="120"') + field('date','Fecha confirmada','','type="date" required') + field('time','Hora confirmada (Lima)','','type="time" required') + '</div><button class="btn primary">Guardar en mis visitas</button></form>',{submit:async e=>{
+        view('Guardar mi visita','<p class="sub">Anota la fecha y la hora que la sede ya te confirmó. Esta ficha es tu recordatorio personal.</p>' + fact([['Sede',c.name],['Servicio',f.service],['Cobertura',f.mode]]) + '<form class="stack"><div class="form-grid">' + field('patient','Nombre del paciente',family?'':p.name,'required maxlength="120"') + field('companion','Acompañante (opcional)',family?p.name:p.family,'maxlength="120"') + field('date','Fecha confirmada','','type="date" required') + field('time','Hora confirmada (Lima)','','type="time" required') + '</div><button class="btn primary">Guardar en mis visitas</button></form>',{submit:async e=>{
             const v=formData(e.target);
-            const a={kind:'visit',id:crypto.randomUUID(),owner:p.emailKey,center:c.id,service:f.service,mode:f.mode,slot:v.date+'T'+v.time,patient:v.patient.trim(),companion:v.companion.trim(),checklist:[]};
+            const a={kind:'visit',id:crypto.randomUUID(),owner:p.emailKey,center:c.id,service:f.service,who:f.who,stage:f.stage,mode:f.mode,slot:v.date+'T'+v.time,patient:v.patient.trim(),companion:v.companion.trim(),checklist:[]};
             if(!a.patient) return error('Indica el nombre del paciente.');
             await saveVisit(a);return detail(a);
         }});
@@ -27,8 +28,8 @@ export async function visits() {
 }
 function detail(a) {
     const c=findSite(a.center);
-    const summary=[c.name,c.address+', '+c.district,showSlot(a.slot),a.service].join('. ');
-    view('Mi visita', '<p class="sub">Fecha y hora registradas por ti · Lima</p>' + fact([['Paciente',a.patient],['Sede',c.name],['Dirección',c.address+', '+c.district],['Fecha y hora',showSlot(a.slot)],['Servicio',a.service],['Cobertura',a.mode],['Acompañante',a.companion]]) + '<div class="actions">'+btn('Cómo llegar','route','primary')+('speechSynthesis' in window?btn('Escuchar mi visita','speak'):'')+'</div><h3>Antes de salir</h3><div class="stack">'+tasks.map((v,i)=>'<label class="check-label"><input type="checkbox" data-task="'+i+'" '+(a.checklist?.includes(i)?'checked':'')+'>'+v+'</label>').join('')+'</div><div class="actions">'+btn('Compartir con mi acompañante','preview')+btn('Volver a mis citas','list')+'</div>',{
+    const tips=a.stage?plan(c,a).steps:[]; const summary=[c.name,c.address+', '+c.district,showSlot(a.slot),a.service].concat(tips).join('. ');
+    view('Mi visita', '<p class="sub">Fecha y hora registradas por ti · Lima</p>' + fact([['Paciente',a.patient],['Sede',c.name],['Dirección',c.address+', '+c.district],['Fecha y hora',showSlot(a.slot)],['Servicio',a.service],['Cobertura',a.mode],['Acompañante',a.companion]]) + '<div class="actions">'+btn('Cómo llegar','route','primary')+('speechSynthesis' in window?btn('Escuchar mi visita','speak'):'')+'</div><h3>Antes de salir</h3>'+tips.map(t=>'<p>'+esc(t)+'</p>').join('')+'<div class="stack">'+tasks.map((v,i)=>'<label class="check-label"><input type="checkbox" data-task="'+i+'" '+(a.checklist?.includes(i)?'checked':'')+'>'+v+'</label>').join('')+'</div><div class="actions">'+btn('Compartir con mi acompañante','preview')+btn('Volver a mis citas','list')+'</div>',{
         route:()=>routing(c),list:visits,
         speak(){speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance(summary);voice.lang='es-PE';speechSynthesis.speak(voice);},
         change:async e=>{if(e.target.dataset.task===undefined) return;const i=Number(e.target.dataset.task),checked=e.target.checked;try {await updateChecklist(a,a.owner,i,checked);a.checklist=tasks.map((_,i)=>i).filter(i=>$('#dialog [data-task="'+i+'"]')?.checked);}catch(err){e.target.checked=!checked;throw err;}},

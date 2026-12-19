@@ -1,0 +1,14 @@
+{
+  "name":"Te Acompaño · Visitas médicas",
+  "short_name":"Te Acompaño",
+  "lang":"es-PE",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#fffdfb",
+  "theme_color":"#8d0e34",
+  "icons":[
+    {"src":"./assets/app-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"./assets/app-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}
