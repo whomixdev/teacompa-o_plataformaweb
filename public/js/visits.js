@@ -2,7 +2,7 @@ import { plan } from './plan.js';
 import { $, btn, field, view, formData, fact, esc, state, error } from './ui.js';
 import { access } from './account.js';
 import { appointments, saveVisit, updateChecklist } from './storage.js';
-import { findSite, mapsUrl, routing } from './guide.js';
+import { findSite, mapsUrl, routing } from './guide.js?v=20261219';
 import { showSlot } from './data.js';
 import { consultation as legacy } from './consult.js';
 const tasks=['Revisé los requisitos de la sede','Preparé los documentos que me indicaron','Coordiné la ruta y el acompañamiento'];
