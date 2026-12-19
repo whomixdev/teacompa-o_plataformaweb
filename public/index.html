@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#8D0E34">
 <meta name="description" content="Encuentra centros de salud y prepara tu visita y consulta los canales de cita para ti o tu familia en Te Acompaño.">
+<link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./assets/app-192.png">
 <link rel="icon" href="./assets/simbolo.png">
 <link rel="preload" as="image" href="./assets/portada.webp">
@@ -16,7 +17,7 @@
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header>
 <div class="wrap bar"><a class="brand" href="#inicio" aria-label="Te Acompaño, inicio"><img src="./assets/logo.png" alt="Te Acompaño" width="520" height="144"></a>
-<nav id="nav" aria-label="Navegación principal"><a class="current" href="#inicio">Inicio</a><a href="#servicios">Servicios</a><a href="#centros">Centros de salud</a><a href="#nosotros">Sobre nosotros</a><a href="#ayuda">Ayuda</a><a href="#contacto">Contacto</a>
+<nav id="nav" aria-label="Navegación principal"><a class="current" href="#inicio">Inicio</a><a href="#centros">Centros de salud</a><a href="#servicios">Servicios</a><a href="#nosotros">Sobre nosotros</a><a href="#ayuda">Ayuda</a><a href="#contacto">Contacto</a>
 </nav>
 <div class="head-actions"><button id="head-account" class="btn outline" data-action="account">Iniciar sesión</button><button class="btn primary head-cta" data-action="consult"><span data-icon="calendar" data-size="18"></span><span class="cta-full">Consultar mi cita</span><span class="cta-short">Mis citas</span></button><button id="menu" class="icon-button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav"><span data-icon="menu"></span></button>
 </div>
@@ -26,13 +27,13 @@
 <section id="inicio" class="hero">
 <div class="wrap hero-grid">
 <div class="hero-copy">
-<p class="eyebrow"><i></i> Orientación en salud · Perú</p>
-<h1>Tu bienestar<br><em>es lo primero</em><span class="title-dot">.</span>
+<p class="eyebrow"><i></i> Orientación en salud · Lima</p>
+<h1>Prepara tu<br><em>visita médica</em><span class="title-dot">.</span>
 </h1>
 <p class="lede">Encuentra un centro de salud cercano, revisa los requisitos y prepara tu próxima visita o la de un familiar.</p>
-<form id="hero-search"><label for="hero-q">Buscar un centro de salud</label>
-<div class="searchbox"><span data-icon="search" data-size="22"></span><input id="hero-q" type="search" autocomplete="off" aria-describedby="search-status" placeholder="Nombre de la sede o distrito"><button class="btn primary" type="submit" disabled>Buscar</button>
-</div><p id="search-status" class="micro" role="status">Escribe el nombre del centro o su distrito.</p><div id="suggestions" hidden></div>
+<div class="tools"><button id="reading" aria-pressed="false">A+ Ampliar texto</button><button data-action="requirements">¿Qué debo llevar?</button></div><form id="hero-search"><label for="hero-q">Buscar un centro de salud</label>
+<div class="searchbox"><span data-icon="search" data-size="22"></span><input id="hero-q" type="search" autocomplete="off" aria-describedby="search-status" placeholder="Sede, distrito o especialidad"><button class="btn primary" type="submit" disabled>Buscar</button>
+</div><p id="search-status" class="micro" role="status">Prueba con «Oftalmología» o «Surco».</p><div id="suggestions" hidden></div>
 </form><button class="location" data-action="locate"><span data-icon="near" data-size="17"></span>Usar mi ubicación</button><a class="text-btn" href="#expo">Probar el recorrido de citas y farmacia</a>
 <p class="micro" id="geo-msg" role="status">
 </p>
@@ -47,6 +48,17 @@
 <h2 class="small-heading" id="quick-heading">Accesos rápidos</h2>
 <div class="quick-grid">
 <button class="quick-card" data-action="book"><span class="tile" data-icon="calendar"></span>Pedir una cita médica</button><a class="quick-card" href="#centros"><span class="tile" data-icon="center"></span>Buscar centros de salud</a><button class="quick-card" data-action="requirements"><span class="tile" data-icon="list"></span>Ver requisitos</button><a class="quick-card" href="#ayuda"><span class="tile" data-icon="help"></span>Necesito ayuda</a>
+</div>
+</section>
+<section id="centros" class="wrap section" tabindex="-1" hidden>
+<p class="eyebrow"><i></i> Directorio de Lima</p>
+<h2>Centros de salud</h2>
+<p class="intro">Encuentra hospitales, policlínicos, centros y puestos de salud. Marca hasta tres sedes para comparar. Puedes cambiar los filtros sin perder tu selección.</p>
+<div class="filters"><label>Buscar<input type="search" id="center-q" placeholder="Sede o especialidad"></label><label>Distrito<select id="filter-district"></select></label><label>Tipo de sede<select id="filter-type"></select></label><label>Servicio<select id="filter-service"></select></label><label>Cobertura<select id="filter-mode"></select></label>
+</div>
+<div class="results-line"><span id="count" role="status"></span><button class="text-btn" id="clear">Limpiar filtros</button>
+</div>
+<aside id="compare" hidden></aside><div class="directory" id="directory">
 </div>
 </section>
 <section id="expo" class="wrap section expo" aria-labelledby="expo-title">
@@ -80,17 +92,7 @@
 </div>
 </div>
 </section>
-<section id="centros" class="wrap section" tabindex="-1" hidden>
-<p class="eyebrow"><i></i> Directorio de Lima</p>
-<h2>Centros de salud</h2>
-<p class="intro">Encuentra hospitales, policlínicos, centros y puestos de salud. Cada ficha enlaza la fuente de sus datos.</p>
-<div class="filters"><label>Nombre o distrito<input type="search" id="center-q" placeholder="Distrito o establecimiento"></label><label>Tipo de sede<select id="filter-type"></select></label><label>Servicio<select id="filter-service"></select></label><label>Modalidad<select id="filter-mode"></select></label>
-</div>
-<div class="results-line"><span id="count" role="status"></span><button class="text-btn" id="clear">Limpiar filtros</button>
-</div>
-<div class="directory" id="directory">
-</div>
-</section>
+
 <section id="nosotros" class="about">
 <div class="wrap about-grid">
 <div class="about-mark"><img width="110" height="120" src="./assets/simbolo.png" alt="">
