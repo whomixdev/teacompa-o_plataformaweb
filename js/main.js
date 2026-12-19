@@ -2,8 +2,8 @@ import { fillIcons, icon } from './icons.js';
 import { facilities } from './facilities.js';
 import { norm } from './data.js';
 import { initSession, account } from './account.js';
-import { guide, routing, findSite, external, verification } from './guide.js';
-import { visits, saveAppointment } from './visits.js';
+import { guide, routing, findSite, external, verification } from './guide.js?v=20261219';
+import { visits, saveAppointment } from './visits.js?v=20261219';
 import { report } from './report.js';
 import { $, opt, esc, view, state } from './ui.js';
 
