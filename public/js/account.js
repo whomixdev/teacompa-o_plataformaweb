@@ -1,3 +1,4 @@
+import {cloudEnabled,currentProfile,registerCloud,loginCloud,googleCloud,logoutCloud,resetCloud,newPasswordCloud,updateCloudDetails} from './cloud.js';
 import * as db from './storage.js';
 import { demo, centers } from './data.js';
 import { facilities } from './facilities.js';
@@ -5,15 +6,13 @@ import { insuranceOptions, essaludPlans } from './coverage.js';
 import { $, view, btn, field, formData, select, error, state, fact, esc } from './ui.js';
 
 export async function initSession() {
-    await db.seed();
-    const key = db.session.get();
-    state.user = key ? await db.profile(key) : null;
+    if(cloudEnabled){state.user=await currentProfile();if(new URLSearchParams(location.search).get('recover')==='1'&&state.user){view('Cambiar contraseña','<form class="stack">'+field('password','Nueva contraseña','','type="password" minlength="12" autocomplete="new-password" required')+'<button class="btn primary">Guardar contraseña</button></form>',{submit:async e=>{await newPasswordCloud(formData(e.target).password);location.replace(location.pathname);}});}}else{await db.seed();const key=db.session.get();state.user=key?await db.profile(key):null;}
     const label = $('#head-account');
     label.textContent = state.user ? 'Mi cuenta' : 'Iniciar sesión';
     if (state.user) label.setAttribute('aria-label','Mi cuenta de ' + state.user.name);
 }
 function enter(p, target) {
-    db.session.set(p);
+    if(!cloudEnabled)db.session.set(p);
     sessionStorage.setItem('te-acompano:volver', JSON.stringify(target));
     location.reload();
 }
@@ -22,14 +21,11 @@ export function access(done, target = {action:'consult'}) {
     login(target);
 }
 function login(target) {
-    view('Iniciar sesión','<p class="sub">Usa tu cuenta de este navegador para ver tus visitas.</p><form class="stack">' + field('email','Correo electrónico','','type="email" required autocomplete="username"') + field('password','Contraseña','','type="password" required autocomplete="current-password"') + '<button class="btn primary">Iniciar sesión</button></form><div class="actions">' + btn('Registrarme gratis','register') + btn('Entrar con usuario de prueba','demo') + '</div><details><summary>Activar un perfil preparado</summary><p>Si recibiste tu archivo personal de Te Acompaño, ábrelo aquí con tu contraseña para activar la cuenta en este navegador.</p><form class="stack" data-import><label>Archivo personal<input type="file" name="file" accept=".json,application/json" required></label>' + field('secret','Contraseña del perfil','','type="password" required autocomplete="current-password"') + '<button class="btn outline">Activar mi perfil</button></form></details>',{
-        register:()=>registration(target), demo:async()=>enter(await db.profile(demo.email),target),
-        async submit(e) {
-            if(e.target.hasAttribute('data-import')) return activate(e.target,target);
-            const f=formData(e.target), p=await db.signIn(f.email,f.password);
-            if(!p) return error('Revisa el correo y la contraseña. El perfil debe estar registrado en este navegador.');
-            enter(p,target);
-        }
+    const notice=cloudEnabled?'Accede a tus visitas desde cualquier dispositivo.':'Modo local: prueba la cuenta y las visitas con datos ficticios. Los datos quedan únicamente en este navegador.';
+    view('Iniciar sesión','<p class="sub">'+notice+'</p><form class="stack">'+field('email','Correo electrónico','','type="email" required autocomplete="username"')+field('password','Contraseña','','type="password" required autocomplete="current-password"')+'<button class="btn primary">Iniciar sesión</button></form><div class="actions">'+btn('Registrarme gratis','register')+(cloudEnabled?btn('Iniciar con Google','google')+btn('Recuperar contraseña','reset'):btn('Cuenta de prueba: Juan','demo')+btn('Cuenta de prueba: María','demo2'))+'</div>',{
+        register:()=>registration(target),demo:async()=>enter(await db.profile(demo.email),target),demo2:async()=>enter(await db.profile(db.demo2.email),target),
+        google:()=>googleCloud(),reset:async()=>{const email=$('#dialog [name=email]');if(!email.value||!email.checkValidity())return error('Escribe tu correo electrónico.');await resetCloud(email.value);view('Recuperar contraseña','<p>Si existe una cuenta, recibirás un enlace para recuperar tu contraseña.</p>');},
+        async submit(e){const f=formData(e.target),p=cloudEnabled?await loginCloud(f.email,f.password):await db.signIn(f.email,f.password);if(!p)return error('Revisa el correo y la contraseña.');enter(p,target);}
     });
 }
 async function activate(form,target) {
@@ -55,7 +51,7 @@ async function activate(form,target) {
 }
 const domains=['gmail.com','hotmail.com','outlook.com','yahoo.com','icloud.com'];
 function registration(target) {
-    view('Registrarme gratis','<p class="sub">Tu cuenta y tus visitas se guardan en este navegador.</p><form class="stack"><div class="form-grid">' + field('first','Nombres','','required maxlength="70" autocomplete="given-name"') + field('last','Apellidos','','required maxlength="80" autocomplete="family-name"') + field('email','Correo electrónico','','type="email" required autocomplete="email" maxlength="150" list="email-domains"') + '<datalist id="email-domains"></datalist>' + '<div id="domain-buttons" class="domain-buttons full" aria-label="Terminaciones de correo" hidden></div>' + field('password','Contraseña','','type="password" required minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="password-help"') + '</div><p id="password-help" class="micro" role="status"></p><div class="form-grid">' + field('phone','Celular (opcional)','','type="tel" maxlength="22" autocomplete="tel"') + field('address','Residencia (opcional)','','maxlength="140" autocomplete="street-address"') + field('family','Familiar o acompañante (opcional)','','maxlength="90"') + select('insurance','Seguro o forma de pago',insuranceOptions,'No lo sé') + '</div><div id="plan-fields" class="form-grid"></div><button class="btn primary">Crear cuenta gratuita</button></form><div class="actions">' + btn('Ya tengo una cuenta','login') + '</div>',{
+    view('Registrarme gratis','<p class="sub">Guarda tu perfil, tus familiares y las visitas que preparas. '+(cloudEnabled?'Accede desde cualquier dispositivo.':'Modo local: utiliza datos ficticios; solo se conservan en este navegador.')+'</p><form class="stack"><div class="form-grid">' + field('first','Nombres','','required maxlength="70" autocomplete="given-name"') + field('last','Apellidos','','required maxlength="80" autocomplete="family-name"') + field('email','Correo electrónico','','type="email" required autocomplete="email" maxlength="150" list="email-domains"') + '<datalist id="email-domains"></datalist>' + '<div id="domain-buttons" class="domain-buttons full" aria-label="Terminaciones de correo" hidden></div>' + field('password','Contraseña','','type="password" required minlength="12" maxlength="128" autocomplete="new-password" aria-describedby="password-help"') + '</div><p id="password-help" class="micro" role="status"></p><div class="form-grid">' + field('phone','Celular (opcional)','','type="tel" maxlength="22" autocomplete="tel"') + field('address','Residencia (opcional)','','maxlength="140" autocomplete="street-address"') + field('family','Familiar o acompañante (opcional)','','maxlength="90"') + select('insurance','Seguro o forma de pago',insuranceOptions,'No lo sé') + '</div><div id="plan-fields" class="form-grid"></div><button class="btn primary">Crear cuenta gratuita</button></form><div class="actions">' + btn('Ya tengo una cuenta','login') + '</div>',{
         login:()=>login(target),
         domain(el) {
             const input=$('#dialog [name=email]');
@@ -81,7 +77,7 @@ function registration(target) {
             f.name=[f.first.trim(),f.last.trim()].join(' ');
             if(!f.first.trim() || !f.last.trim()) return error('Escribe tus nombres y apellidos.');
             delete f.password;
-            try { enter(await db.register(f,pass),target); }
+            try { if(cloudEnabled){const p=await registerCloud(f,pass);if(!p){view('Verifica tu correo','<p>Revisa tu bandeja de entrada para confirmar la cuenta. Luego inicia sesión y completa tu perfil.</p>');return;}await updateCloudDetails({name:f.name,phone:f.phone,address:f.address,family:f.family,insurance:f.insurance,provider:f.provider||'',plan:f.plan||''});enter(p,target);}else enter(await db.register(f,pass),target); }
             catch(err){if(err.name==='ConstraintError') return error('Ese correo ya tiene un perfil en este navegador. Elige «Ya tengo una cuenta».');throw err;}
         }
     });
@@ -107,5 +103,9 @@ function registration(target) {
     suggest(''); passwordHelp($('#dialog [name=password]'));
 }
 export function account(consult) {
-    access(p=>view('Mi cuenta', fact([['Nombre',p.name],['Correo',p.email],['Celular',p.phone],['Residencia',p.address],['Familiar',p.family],['Seguro',p.insurance],['Entidad',p.provider],['Plan',p.plan],['Última atención',p.lastVisit],['Sede de referencia',facilities.find(s=>s.id===p.site)?.name || centers.find(s=>s.id===p.site)?.name]].filter(([,v])=>v)) + '<div class="actions">'+btn('Consultar mis citas','consult','primary')+btn('Cerrar sesión','logout')+'</div>',{consult,logout:()=>{db.session.clear();location.reload();}}),{action:'account'});
+    access(p=>view('Mi cuenta', fact([['Nombre',p.name],['Correo',p.email],['Celular',p.phone],['Residencia',p.address],['Familiar',p.family],['Seguro',p.insurance],['Entidad',p.provider],['Plan',p.plan],['Última atención',p.lastVisit],['Sede de referencia',facilities.find(s=>s.id===p.site)?.name || centers.find(s=>s.id===p.site)?.name]].filter(([,v])=>v)) + '<div class="actions">'+btn('Consultar mis citas','consult','primary')+btn('Editar perfil','edit')+btn('Cerrar sesión','logout')+'</div>',{consult,edit:()=>editProfile(p,consult),logout:async()=>{if(cloudEnabled)await logoutCloud();else db.session.clear();location.reload();}}),{action:'account'});
+}
+
+function editProfile(p,consult){
+ view('Editar mi perfil','<form class="stack">'+field('name','Nombres y apellidos',p.name,'required maxlength="150"')+field('phone','Celular (opcional)',p.phone,'maxlength="22" type="tel"')+field('address','Distrito o residencia (opcional)',p.address,'maxlength="140"')+field('family','Acompañante (opcional)',p.family,'maxlength="90"')+select('insurance','Cobertura',insuranceOptions,p.insurance||'No lo sé')+'<button class="btn primary">Guardar cambios</button></form>',{submit:async e=>{const f=formData(e.target);if(!f.name.trim())return error('Indica tu nombre.');if(cloudEnabled)state.user=await updateCloudDetails(f);else{await db.updateLocalProfile(p.emailKey,f);state.user=await db.profile(p.emailKey);}account(consult);}});
 }

@@ -85,3 +85,12 @@ export const coverageGuide = {
     url: 'https://www.gob.pe/institucion/susalud/pages/10192-conocer-si-cuentas-con-un-seguro-de-salud-resuelve'
   }
 };
+
+export function coverageState(site,mode){
+    if(!mode || mode==='No lo sé')return 'identify';
+    return site?.modes?.includes(mode)?'documented':'unknown';
+}
+export function compatibleFacilities(facilities,mode,service){
+    if(!mode||mode==='No lo sé')return [];
+    return facilities.filter(c=>coverageState(c,mode)==='documented'&&(!service||c.services.includes(service)));
+}

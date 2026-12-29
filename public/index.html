@@ -11,13 +11,15 @@
 <link rel="preload" as="image" href="./assets/portada.webp">
 <link rel="stylesheet" href="./estilos.css"><title>Te Acompaño · Tu bienestar es lo primero</title>
 <link rel="stylesheet" href="./expo.css?v=20261219">
+<link rel="stylesheet" href="./rediseño.css">
+<link rel="stylesheet" href="./interfaz.css?v=20261228">
 <script type="module" src="./js/expo.js"></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header>
 <div class="wrap bar"><a class="brand" href="#inicio" aria-label="Te Acompaño, inicio"><img src="./assets/logo.png" alt="Te Acompaño" width="520" height="144"></a>
-<nav id="nav" aria-label="Navegación principal"><a class="current" href="#inicio">Inicio</a><a href="#centros">Centros de salud</a><a href="#servicios">Servicios</a><a href="#nosotros">Sobre nosotros</a><a href="#ayuda">Ayuda</a><a href="#contacto">Contacto</a>
+<nav id="nav" aria-label="Navegación principal"><a class="current" href="#inicio">Inicio</a><a href="#centros">Centros de salud</a><a href="#servicios">Servicios</a><a href="#nosotros">Sobre nosotros</a><a href="#ayuda">Ayuda</a><a href="#app">Nuestra app</a>
 </nav>
 <div class="head-actions"><button id="head-account" class="btn outline" data-action="account">Iniciar sesión</button><button class="btn primary head-cta" data-action="consult"><span data-icon="calendar" data-size="18"></span><span class="cta-full">Consultar mi cita</span><span class="cta-short">Mis citas</span></button><button id="menu" class="icon-button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav"><span data-icon="menu"></span></button>
 </div>
@@ -31,10 +33,10 @@
 <h1>Prepara tu<br><em>visita médica</em><span class="title-dot">.</span>
 </h1>
 <p class="lede">Encuentra un centro de salud cercano, revisa los requisitos y prepara tu próxima visita o la de un familiar.</p>
-<div class="tools"><button id="reading" aria-pressed="false">A+ Ampliar texto</button><button data-action="requirements">¿Qué debo llevar?</button></div><form id="hero-search"><label for="hero-q">Buscar un centro de salud</label>
+<div class="tools"><button id="reading" aria-expanded="false" aria-controls="reading-options">A+ Configurar texto</button><button id="theme" type="button" aria-pressed="false">Modo oscuro</button></div><div id="reading-options" class="reading-options" hidden><label for="font-size">Tamaño del texto <output id="font-size-value">100%</output></label><input type="range" id="font-size" min="100" max="160" step="10" value="100"></div><form id="hero-search"><label for="hero-q">Buscar un centro de salud</label>
 <div class="searchbox"><span data-icon="search" data-size="22"></span><input id="hero-q" type="search" autocomplete="off" aria-describedby="search-status" placeholder="Sede, distrito o especialidad"><button class="btn primary" type="submit" disabled>Buscar</button>
 </div><p id="search-status" class="micro" role="status">Prueba con «Oftalmología» o «Surco».</p><div id="suggestions" hidden></div>
-</form><button class="location" data-action="locate"><span data-icon="near" data-size="17"></span>Usar mi ubicación</button><a class="text-btn" href="#expo">Probar el recorrido de citas y farmacia</a>
+</form><button class="location" data-action="locate"><span data-icon="near" data-size="17"></span>Usar mi ubicación</button><button type="button" class="text-btn" id="open-expo">Simular mi visita</button>
 <p class="micro" id="geo-msg" role="status">
 </p>
 </div>
@@ -50,18 +52,18 @@
 <button class="quick-card" data-action="book"><span class="tile" data-icon="calendar"></span>Pedir una cita médica</button><a class="quick-card" href="#centros"><span class="tile" data-icon="center"></span>Buscar centros de salud</a><button class="quick-card" data-action="requirements"><span class="tile" data-icon="list"></span>Ver requisitos</button><a class="quick-card" href="#ayuda"><span class="tile" data-icon="help"></span>Necesito ayuda</a>
 </div>
 </section>
-<section id="centros" class="wrap section" tabindex="-1" hidden>
+<section id="centros" class="wrap section" tabindex="-1">
 <p class="eyebrow"><i></i> Directorio de Lima</p>
 <h2>Centros de salud</h2>
-<p class="intro">Encuentra hospitales, policlínicos, centros y puestos de salud. Marca hasta tres sedes para comparar. Puedes cambiar los filtros sin perder tu selección.</p>
+<p class="intro">Encuentra una sede por distrito, especialidad o cobertura. Compara hasta tres centros.</p>
 <div class="filters"><label>Buscar<input type="search" id="center-q" placeholder="Sede o especialidad"></label><label>Distrito<select id="filter-district"></select></label><label>Tipo de sede<select id="filter-type"></select></label><label>Servicio<select id="filter-service"></select></label><label>Cobertura<select id="filter-mode"></select></label>
 </div>
-<div class="results-line"><span id="count" role="status"></span><button class="text-btn" id="clear">Limpiar filtros</button>
+<div class="insurance-chips" id="insurance-chips" aria-label="Filtrar por cobertura"></div><div class="results-line"><span id="count" role="status"></span><div class="view-modes" role="group" aria-label="Visualización de resultados"><button id="list-mode" class="btn outline" aria-pressed="true">Lista</button><button id="map-mode" class="btn outline" aria-pressed="false">Mapa</button></div><button class="text-btn" id="clear">Limpiar filtros</button>
 </div>
-<aside id="compare" hidden></aside><div class="directory" id="directory">
-</div>
+<aside id="compare" hidden></aside><div id="directory-map" class="map-layout" hidden><div id="map-canvas" class="map-canvas" aria-label="Mapa de centros de salud"></div><div id="map-list" class="map-list"></div><p class="micro" id="map-status" role="status"></p></div><div class="directory" id="directory">
+</div><div class="directory-more" id="directory-more" hidden><button type="button" class="btn outline" id="load-more">Ver más establecimientos</button></div>
 </section>
-<section id="expo" class="wrap section expo" aria-labelledby="expo-title">
+<dialog id="expo-dialog" class="showcase-dialog" aria-labelledby="expo-title"><div class="dialog-top"><strong>Simulador de atención</strong><button class="icon-button" id="close-expo" aria-label="Cerrar simulador">×</button></div><section id="expo" class="section expo" aria-labelledby="expo-title">
 <p class="eyebrow">Demostración interactiva</p><h2 id="expo-title">De la cita al recojo</h2>
 <p>Compara sedes y ensaya una atención completa. Los turnos, la ocupación, el tráfico y los pedidos de esta sección son simulados.</p>
 <form id="expo-form" class="expo-grid">
@@ -71,25 +73,12 @@
 </form>
 <p id="expo-status" role="status"></p><div id="expo-results" class="expo-grid"></div><div id="expo-map"></div>
 <div id="expo-case" class="expo-case" aria-live="polite"></div>
-</section>
+</section></dialog>
 <section id="servicios" class="band">
 <div class="wrap">
 <p class="eyebrow"><i></i> Servicios</p>
 <h2>¿Qué necesitas hacer?</h2>
-<div class="service-grid">
-<article><span class="tile" data-icon="calendar"></span>
-<h3>Pedir una cita médica</h3>
-<p>Elige una sede y un servicio. Consulta cómo pedir tu turno por el canal oficial.</p><button class="text-btn" data-action="book">Solicitar una cita</button>
-</article>
-<article><span class="tile" data-icon="map"></span>
-<h3>Buscar centros de salud</h3>
-<p>Explora sedes por distrito, tipo de establecimiento y modalidad.</p><a class="text-btn" href="#centros">Explorar el directorio</a>
-</article>
-<article><span class="tile" data-icon="list"></span>
-<h3>Ver requisitos</h3>
-<p>Revisa los documentos y los pasos para preparar tu visita.</p><button class="text-btn" data-action="requirements">Consultar requisitos</button>
-</article>
-</div>
+<div id="bento" class="bento-grid" aria-label="Tipos de centros de salud"></div>
 </div>
 </section>
 
@@ -104,34 +93,40 @@
 </div>
 </div>
 </section>
+<section id="app" class="app-section">
+<div class="wrap app-card">
+<div class="app-copy"><p class="eyebrow"><i></i> Próximamente</p><h2>Tu salud, siempre cerca.</h2><p>Estamos diseñando Te Acompaño para tu celular, junto con Alim, el futuro asistente de orientación en salud.</p><p class="micro">La app y el asistente todavía no están disponibles.</p></div>
+<div class="device-gallery" aria-label="Previsualizaciones conceptuales en desarrollo">
+<figure class="device-preview"><div class="device phone"><div class="device-screen"><span class="device-notch"></span><span class="device-home"></span></div></div><figcaption><strong>Te Acompaño</strong><small>Aplicación móvil</small></figcaption></figure>
+<figure class="device-preview"><div class="device phone ai-phone"><div class="device-screen ai-screen"><span class="device-notch"></span><div class="ai-orb" aria-hidden="true"></div><span class="device-home"></span></div></div><figcaption><strong>Alim</strong><small>Asistente de IA en desarrollo</small></figcaption></figure>
+</div></div></section>
 <section id="ayuda" class="wrap section faq">
 <div>
 <p class="eyebrow"><i></i> Ayuda</p>
-<h2>Preguntas frecuentes</h2>
+<h2>Centro de ayuda</h2><p>Encuentra respuestas o envíanos tus sugerencias.</p>
 </div>
 <div class="answers">
 <details><summary>¿Cómo pido una cita?</summary><p>En «Pedir una cita médica», selecciona sede, servicio y cobertura. Verás el horario publicado y el canal que indica el establecimiento para solicitar tu turno.</p></details>
 <details><summary>¿El horario de atención garantiza un cupo?</summary><p>La sede confirma la fecha y la hora. Cuando tengas esa confirmación, puedes guardar la visita en tu cuenta como recordatorio.</p></details>
 <details><summary>¿Puedo preparar una visita para mi familiar?</summary><p>Sí. Al guardar la visita puedes indicar el nombre del paciente y de quien lo acompañará. Desde «Mi visita» puedes compartir la fecha y la ruta.</p></details>
-<details><summary>¿Cómo consulto mis citas?</summary><p>Pulsa «Consultar mi cita» o «Mis citas» en la cabecera. Inicia sesión o regístrate gratis en el mismo navegador donde guardarás tus visitas.</p></details>
+<details><summary>¿Cómo consulto mis citas?</summary><p>Pulsa «Consultar mi cita» o «Mis citas» en la cabecera. Inicia sesión o regístrate gratis para guardar tus visitas. En modo local debes volver desde el mismo navegador.</p></details>
 <details><summary>¿Cómo sé qué llevar según mi seguro?</summary><p>Abre «Ver requisitos» y elige tu cobertura. Encontrarás pasos y un enlace oficial para revisar tu afiliación, red o autorización.</p></details>
 <details><summary>¿Qué pasa si no comparto mi ubicación?</summary><p>En «Cómo llegar» escribe tu punto de partida o abre Google Maps y elígelo allí.</p></details>
-<details><summary>¿Dónde quedan mis datos?</summary><p>Tu perfil y tus visitas se guardan en este navegador. Para tenerlos a mano, vuelve desde el mismo dispositivo y navegador. Borrar los datos del sitio elimina la copia local.</p></details>
+<details><summary>¿Dónde quedan mis datos?</summary><p>En modo local, el navegador conserva tu perfil y tus visitas. Si está configurada la conexión en la nube, se sincronizan con tu cuenta. Borrar los datos del sitio elimina la copia local.</p></details>
 <details><summary>¿Cómo comunico un dato incorrecto?</summary><p>Pulsa «Reportar un dato», indica si corresponde a la web o a una sede y explica qué cambió. Incluye un correo donde podamos responderte.</p></details>
 </div>
 </section>
 <section id="contacto" class="contact">
 <div class="wrap contact-inner">
 <div>
-<p class="eyebrow"><i></i> Contacto</p>
-<h2>¿Encontraste un dato desactualizado?</h2>
-<p>Cuéntanos si el problema está en la plataforma o si encontraste información diferente al visitar una sede.</p>
-</div><button class="btn outline" data-action="report"><span data-icon="flag" data-size="18"></span>Reportar un dato</button>
+<h2>Envíanos tus sugerencias</h2>
+<p>Envíanos una duda, una sugerencia o un dato que necesite corregirse.</p>
+</div><button class="btn outline" data-action="report"><span data-icon="flag" data-size="18"></span>Enviar sugerencia o reporte</button>
 </div>
 </section>
 </main>
 <footer>
-<div class="wrap footer"><img src="./assets/logo.png" alt="Te Acompaño" width="160" height="44"><span>Orientación en salud para las familias del Perú</span><small>© 2026 Te Acompaño. Todos los derechos reservados.</small>
+<div class="wrap footer-new"><div><img src="./assets/logo.png" alt="Te Acompaño" width="180" height="50"><p>Orientación en salud para las familias del Perú.</p></div><div><h3>Explorar</h3><a href="#centros">Centros de salud</a><a href="#servicios">Servicios</a><a href="#app">Nuestra app</a></div><div><h3>Te ayudamos</h3><a href="#ayuda">Preguntas frecuentes</a><button data-action="report">Sugerencias y reportes</button></div><div><h3>Información</h3><a href="#nosotros">Sobre nosotros</a><button data-action="privacy">Privacidad y datos</button><a href="#contacto">Contacto</a></div><small class="footer-copy">© 2026 Te Acompaño. Todos los derechos reservados.</small>
 </div>
 </footer>
 <dialog id="dialog" aria-labelledby="dialog-title">
@@ -141,6 +136,6 @@
 </div>
 </dialog>
 <div id="announcement" class="sr" role="status">
-</div><script type="module" src="./js/main.js?v=20261219"></script>
+</div><script type="module" src="./js/main.js?v=20261228"></script>
 </body>
 </html>

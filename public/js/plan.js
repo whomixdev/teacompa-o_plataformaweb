@@ -1,3 +1,4 @@
+import {coverageState} from './coverage.js';
 // La fecha corresponde solo a la instrucción enlazada, no a la agenda de la sede.
 export const channels = {
     'hospital-maria-auxiliadora': ['Citas presenciales y telecitas','https://www.gob.pe/institucion/hma/campa%C3%B1as/115212-tramita-tu-cita-medica-al-telf-217-1900-segun-el-cronograma-vigente'],
@@ -42,7 +43,7 @@ function serviceQuestion(s) {
 }
 export function plan(site,{mode,service,stage,who}) {
     const known=mode && mode!=='No lo sé';
-    const mismatch=Boolean(site && known && !site.modes.includes(mode));
+    const mismatch=Boolean(site && known && coverageState(site,mode)==='unknown');
     const steps=[];
     if (mode) steps.push(preparation[mode]);
     if(mismatch) steps.push('El directorio solo registra '+site.modes.join(', ')+' en esta sede. Confirma si acepta '+mode+' antes de viajar.');

@@ -1,43 +1,23 @@
 import { facilities } from './facilities.js';
-import { insuranceOptions, coverageGuide } from './coverage.js';
+import { routeMarkup, bindRoute } from './maps.js';
+import { mapsDirections, photoMarkup, locationMarkup } from './site-media.js';
+import { insuranceOptions, coverageGuide, compatibleFacilities } from './coverage.js';
 import { $, btn, esc, field, select, view, formData, state, locate } from './ui.js';
 
 export const findSite = id => facilities.find(c => c.id === id);
 export const external = (url, label, style = 'text-btn') => '<a class="' + style + '" target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">' + esc(label) + '</a>';
-export function mapsUrl(c, origin = '') {
-    const url = new URL('https://www.google.com/maps/dir/');
-    url.searchParams.set('api', '1');
-    url.searchParams.set('destination', [c.name, c.address, c.district, 'Lima, Perú'].join(', '));
-    if (origin) url.searchParams.set('origin', String(origin));
-    return url.href;
-}
+export const mapsUrl = mapsDirections;
 export function routing(c) {
-    view('Cómo llegar', '<p class="sub">' + esc(c.name) + ' · ' + esc(c.address) + ', ' + esc(c.district) + '</p><div class="stack"><button type="button" class="btn primary" data-do="geo">Calcular desde mi ubicación</button><p role="status" id="route-status"></p><form class="stack">' + field('origin','O escribe tu punto de partida','','required maxlength="180" autocomplete="off" placeholder="Dirección o distrito"') + '<button class="btn outline">Preparar ruta</button></form><div id="route-result">' + external(mapsUrl(c), 'Elegir el origen en Google Maps') + '</div></div>', {
-        geo: async el => {
-            const status = $('#route-status');
-            el.disabled = true; status.textContent = 'Buscando tu ubicación…';
-            try {
-                state.origin = await locate();
-                if (status.isConnected) show(state.origin);
-            } catch {
-                status.textContent = 'Puedes escribir el origen o elegirlo en Google Maps.';
-            } finally { el.disabled = false; }
-        },
-        submit: e => show(formData(e.target).origin.trim())
-    });
-    function show(origin) {
-        if (!origin) return;
-        $('#route-status').textContent = 'Ruta preparada. Google Maps calculará el recorrido.';
-        $('#route-result').innerHTML = external(mapsUrl(c, origin), 'Ver recorrido en Google Maps', 'btn primary');
-        $('#route-result a').focus();
-    }
+    if(!c)return;
+    view('Cómo llegar',routeMarkup(c));
+    const root=$('#dialog-content');bindRoute(root,c);root.querySelector('.route-panel').open=true;
 }
 function sources(c) {
     const urls = [...new Set([c.source, ...(c.sources || [])].map(s => typeof s === 'string' ? s : s?.url).filter(Boolean))];
     return '<div class="detail-links">' + urls.map((url,i) => external(url, i ? 'Fuente complementaria ' + i : 'Fuente oficial de la sede')).join('') + '</div>';
 }
 export function siteDetails(c) {
-    return '<div class="box stack"><div><p class="type-label">' + esc(c.district) + '</p><h3>' + esc(c.name) + '</h3><p>' + esc(c.address) + '</p></div><div><strong>Horario publicado</strong><p>' + esc(c.hours) + '</p></div><div><strong>Cómo solicitar atención</strong><p>' + esc(c.booking) + '</p></div>' + (c.phone ? '<p>Teléfono · ' + esc(c.phone) + '</p>' : '') + (c.notes ? '<p>' + esc(c.notes) + '</p>' : '') + sources(c) + '</div>';
+    return '<div class="box stack">'+photoMarkup(c,'detail')+locationMarkup(c)+'<div><p class="type-label">' + esc(c.district) + '</p><h3>' + esc(c.name) + '</h3><p>' + esc(c.address) + '</p></div><div><strong>Horario publicado</strong><p>' + esc(c.hours) + '</p></div><div><strong>Cómo solicitar atención</strong><p>' + esc(c.booking) + '</p></div>' + (c.phone ? '<p>Teléfono · ' + esc(c.phone) + '</p>' : '') + (c.notes ? '<p>' + esc(c.notes) + '</p>' : '') + sources(c) + '</div>';
 }
 import { plan, channels, patients, stages } from './plan.js';
 export function verification(c) {
@@ -62,7 +42,8 @@ export function guide(kind, initial = {}, save) {
                 voice.lang='es-PE'; speechSynthesis.speak(voice);
             },
             stop:()=>speechSynthesis.cancel(),
-            save:()=>save(formData(form))
+            save:()=>save(formData(form)),
+            alternative:el=>{const f=formData(form);fields.center.value=el.dataset.center;fields.center.refreshPicker?.();fields.mode.value=f.mode;refresh(true);}
         });
     const form=$('#dialog form'), fields=form.elements;
     form.onsubmit=e=>e.preventDefault();
@@ -84,7 +65,9 @@ export function guide(kind, initial = {}, save) {
             const heading=[f.service,f.mode].filter(Boolean).join(' · ') || 'Preparar la visita';
             html='<section class="plan" id="plan"><p class="eyebrow">'+esc(fields.who.selectedOptions[0].text)+' · '+esc(fields.stage.selectedOptions[0].text)+'</p><h3>'+esc(heading)+'</h3>';
             if(site) html+='<p>'+esc(site.name)+' · '+esc(site.address)+', '+esc(site.district)+'</p>';
-            if(mismatch) html+='<p class="notice">Cobertura sin confirmar para esta sede.</p>';
+            if(mismatch) html+='<p class="notice"><strong>'+esc(f.mode)+' no figura en las coberturas documentadas de esta sede.</strong> Consulta alternativas compatibles o confirma la atención directamente. No significa que la cobertura esté rechazada.</p>';
+            if(f.mode==='No lo sé')html+='<p class="notice">Consulta primero qué seguro tienes. '+external(coverageGuide['No lo sé'].url,'Consultar mi seguro en SUSALUD')+'</p>';
+            if(site&&!mismatch&&f.mode&&f.mode!=='No lo sé')html+='<p class="onboarding-note">Modalidad registrada: '+esc(f.mode)+'. La elegibilidad y el cupo deben confirmarse con la sede.</p>';
             html+='<h4>Antes de salir</h4><ol>'+steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>';
             if(site){
                 const hours=site.serviceHours?.[f.service];
@@ -92,18 +75,20 @@ export function guide(kind, initial = {}, save) {
                 if(!hours && f.service) html+='<p>Confirma el turno de '+esc(f.service)+' con la sede.</p>';
                 if(!mismatch && (!channel || site.id==='policlinico-los-proceres')) html+='<p>'+esc(site.booking)+'</p>';
                 if(site.phone) html+='<p>Contacto · '+esc(site.phone)+'</p>';
-                html+='<p class="micro">Costo sin confirmar. '+verification(site)+'</p>';
+                html+='<p class="micro">Consulta el costo vigente en la sede. '+verification(site)+'</p>';
             }
             html+='</section>';
             if('speechSynthesis' in window) html+='<div class="actions">'+btn('Escuchar mi guía','speak')+btn('Detener','stop')+'</div>';
             if(g) html+='<details><summary>Más sobre '+esc(f.mode)+'</summary><p>'+esc(g.text)+'</p><ul>'+g.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>'+external(g.url,'Consultar cobertura oficial')+'</details>';
             if(site) {
-                html+='<div class="actions">'+external(channel?.[1] || site.bookingUrl || site.source,'Ver canal oficial','btn primary')+external(mapsUrl(site),'Cómo llegar','btn outline')+
-                    (f.mode && f.service && save?btn('Ya tengo cita · guardar visita','save'):'')+'</div>'+
+                if(mismatch){const alternatives=compatibleFacilities(facilities,f.mode,f.service);html+='<section class="stack"><h4>Otras sedes con '+esc(f.mode)+' documentado</h4>'+ (alternatives.slice(0,6).map(c=>'<button type="button" class="btn outline" data-do="alternative" data-center="'+esc(c.id)+'">'+esc(c.name)+' · '+esc(c.district)+'</button>').join('')||'<p>No hay sedes compatibles documentadas para este servicio. '+external(g.url,'Consultar fuente del seguro')+'</p>')+'</section>';}
+                html+=routeMarkup(site);
+                html+='<div class="actions">'+external(channel?.[1] || site.bookingUrl || site.source,'Ver canal oficial','btn primary')+
+                    (f.mode && f.mode!=='No lo sé' && !mismatch && f.service && save?btn('Ya tengo cita · guardar visita','save'):'')+'</div>'+
                     '<details><summary>Ficha completa y fuentes de la sede</summary>'+siteDetails(site)+'</details>';
             }
         }
-        $('#guide-info').innerHTML=html;
+        $('#guide-info').innerHTML=html;if(site)bindRoute($('#guide-info'),site);
     }
     refresh(true);
 }
