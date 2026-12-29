@@ -1,8 +1,8 @@
 import { centers, services, modes, getCenter, searchCenters, schedule, showSlot, distance } from './data.js';
-import * as db from './storage.js';
-import { access } from './account.js';
-import { icon } from './icons.js';
-import { view, btn, field, select, formData, error, state, esc, demoNote, fact, reqList, siteInfo, locate, distanceLabel, statusTag, close } from './ui.js';
+import * as db from './storage.js?v=20261229-2';
+import { access } from './account.js?v=20261229-2';
+import { icon } from './icons.js?v=20261229-2';
+import { view, btn, field, select, formData, error, state, esc, demoNote, fact, reqList, siteInfo, locate, distanceLabel, statusTag, close } from './ui.js?v=20261229-2';
 const relations = ['Hijo/a', 'Pareja', 'Padre/madre', 'Hermano/a', 'Nieto/a', 'Cuidador/a', 'Otra relación'];
 const labels = ['Atención', 'Sede y horario', 'Datos del paciente', 'Revisar y enviar'];
 const stepBar = n => '<div class="steps" aria-hidden="true">' + labels.map((_, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</div><div class="step-label">Paso ' + n + ' de 4 · Solicitar cita</div>';

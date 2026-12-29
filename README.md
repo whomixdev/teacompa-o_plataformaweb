@@ -63,3 +63,17 @@ Los valores son ficticios. Se puede acceder con los botones de prueba sin escrib
 - Tercera cuenta: crea una con datos ficticios para comprobar que no ve las visitas de las otras.
 
 Para Supabase, crear cuentas de prueba reales mediante el flujo de registro; no usar contraseñas compartidas en producción.
+
+
+## Rediseño integral · 29/12/2026
+
+La edición usa una única hoja de estilos, navegación adaptable y un menú de accesibilidad independiente (100–160 %, claro/oscuro/sistema y reducción de movimiento). Los selectores y calendarios personalizados conservan los campos HTML originales para la validación y el envío de formularios. No se importan bibliotecas nuevas al inicio.
+
+- Catálogo de las mismas 20 sedes: paginación, búsqueda con tildes y tolerancia de pequeños errores, últimos términos y favoritos locales. Se respetan las fuentes y coordenadas existentes. La ampliación del directorio requiere investigar y validar cada nueva ficha.
+- Geolocalización voluntaria: muestra hasta cinco sedes por distancia en línea recta, no por tiempo de viaje. La ruta con dirección escrita abre Google Maps con origen y destino. La API integrada sigue siendo opcional: configurar geocoder y router en `public/js/map-config.js` si se dispone de proveedores autorizados.
+- El simulador presenta etapas de atención, comparación, turno y visita; las métricas están rotuladas como ficticias. Solo se recomienda otra fecha si no empeora ni tráfico ni ocupación.
+- Cuenta local: control para ver contraseña, requisitos, sugerencias de correo, prefijo peruano y ejemplos plegados. Favoritos y búsquedas son locales al navegador (no sincronizados). Los recordatorios personales pueden buscarse por identificador, editarse, cancelarse y exportarse al calendario. Cancelar un recordatorio no cancela una cita hospitalaria. Google, recuperación, correo y nube requieren un proyecto Supabase y proveedor Google configurados.
+- Mockups conceptuales de la app y Alim, sin funciones ni descarga ficticia.
+- Para publicar: ejecutar `npm test`, `npm run build` y subir el contenido de `public/` a la raíz de `gh-pages`. Los módulos de esta versión usan un identificador de caché común.
+
+No hay cambios en la base de datos de las sedes ni en el esquema de seguridad RLS.

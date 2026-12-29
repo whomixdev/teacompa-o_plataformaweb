@@ -1,16 +1,16 @@
 import { facilities } from './facilities.js';
-import { routeMarkup, bindRoute } from './maps.js';
+import { routeMarkup, bindRoute } from './maps.js?v=20261229-2';
 import { mapsDirections, photoMarkup, locationMarkup } from './site-media.js';
 import { insuranceOptions, coverageGuide, compatibleFacilities } from './coverage.js';
-import { $, btn, esc, field, select, view, formData, state, locate } from './ui.js';
+import { $, btn, esc, field, select, view, formData, state, locate } from './ui.js?v=20261229-2';
 
 export const findSite = id => facilities.find(c => c.id === id);
 export const external = (url, label, style = 'text-btn') => '<a class="' + style + '" target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">' + esc(label) + '</a>';
 export const mapsUrl = mapsDirections;
-export function routing(c) {
+export function routing(c,origin=null) {
     if(!c)return;
     view('Cómo llegar',routeMarkup(c));
-    const root=$('#dialog-content');bindRoute(root,c);root.querySelector('.route-panel').open=true;
+    const root=$('#dialog-content');bindRoute(root,c,origin);root.querySelector('.route-panel').open=true;
 }
 function sources(c) {
     const urls = [...new Set([c.source, ...(c.sources || [])].map(s => typeof s === 'string' ? s : s?.url).filter(Boolean))];
@@ -43,7 +43,7 @@ export function guide(kind, initial = {}, save) {
             },
             stop:()=>speechSynthesis.cancel(),
             save:()=>save(formData(form)),
-            alternative:el=>{const f=formData(form);fields.center.value=el.dataset.center;fields.center.refreshPicker?.();fields.mode.value=f.mode;refresh(true);}
+            alternative:el=>{const f=formData(form);fields.center.value=el.dataset.center;fields.center.refreshPicker?.();fields.mode.value=f.mode;fields.mode.refreshPicker?.();refresh(true);}
         });
     const form=$('#dialog form'), fields=form.elements;
     form.onsubmit=e=>e.preventDefault();
@@ -55,7 +55,7 @@ export function guide(kind, initial = {}, save) {
             const value=fields.service.value || initial.service;
             if(site?.modes.length===1 && !fields.mode.value) fields.mode.value=site.modes[0];
             fields.service.innerHTML='<option value="">Elige un servicio</option>'+(site?.services||[]).map(s=>'<option '+(s===value || site.services.length===1?'selected':'')+'>'+esc(s)+'</option>').join('');
-            fields.service.disabled=!site;
+            fields.service.disabled=!site;fields.service.refreshPicker?.();fields.mode.refreshPicker?.();
         }
         const f=formData(form), g=coverageGuide[f.mode];
         const {steps,mismatch}=plan(site,f);

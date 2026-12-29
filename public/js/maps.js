@@ -1,6 +1,8 @@
 import {mapConfig} from './map-config.js';
 import {siteLocation,siteCoordinates,mapsDirections,photoMarkup,locationMarkup} from './site-media.js';
-import {esc,locate} from './ui.js';
+import {esc,locate} from './ui.js?v=20261229-2';
+import {icon} from './icons.js?v=20261229-2';
+import {siteTypeIcon} from './ux-model.js?v=20261229-2';
 const districts={'San Juan de Miraflores':[-76.971,-12.158],'Santiago de Surco':[-77.006,-12.146],'Surquillo':[-77.018,-12.116],'Villa El Salvador':[-76.938,-12.214],'Villa María del Triunfo':[-76.945,-12.161],'Chorrillos':[-77.018,-12.174],'Barranco':[-77.022,-12.148],'Lurín':[-76.871,-12.276],'Pachacámac':[-76.859,-12.231]};
 const maps=new Map(); let loading;
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,34 +42,35 @@ export async function showDirectoryMap(el,sites,status){
  const ticket=(requests.get(el)||0)+1;requests.set(el,ticket);
  const item=await mapInstance(el);
  if(!item||!el.isConnected||el.closest('[hidden]')||requests.get(el)!==ticket)return;
- const {map,gl}=item;item.popup?.remove();item.markers.forEach(x=>x.remove());item.markers=[];
+ const {map,gl}=item;item.focusSites=new Map();item.popup?.remove();item.markers.forEach(x=>x.remove());item.markers=[];
  const groups=new Map(),bounds=new gl.LngLatBounds();let visiblePoints=0;
- function add(coordinates,label,content,group=false){
+ function add(coordinates,label,content,group=false,site=null){
   bounds.extend(coordinates);visiblePoints++;
-  const b=document.createElement('button');b.className='map-marker'+(group?' map-cluster':'');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.textContent=group?label.split(':')[1].trim().split(' ')[0]:'+';
+  const b=document.createElement('button');b.className='map-marker'+(group?' map-cluster':'');b.type='button';b.title=label;b.setAttribute('aria-label',label);if(group)b.textContent=label.split(':')[1].trim().split(' ')[0];else{b.dataset.type=site?.type||'';b.innerHTML=icon(siteTypeIcon(site?.type),19);}
   const m=new gl.Marker({element:b}).setLngLat(coordinates).addTo(map);
-  b.addEventListener('click',e=>{e.stopPropagation();item.popup?.remove();item.popup=new gl.Popup({offset:18,maxWidth:'280px'}).setLngLat(coordinates).setHTML(content()).addTo(map);});
+  const open=()=>{item.popup?.remove();item.popup=new gl.Popup({offset:18,maxWidth:'280px'}).setLngLat(coordinates).setHTML(content()).addTo(map);};b.addEventListener('click',e=>{e.stopPropagation();open();});if(site)item.focusSites.set(site.id,()=>{map.easeTo({center:coordinates,zoom:Math.max(map.getZoom(),14),duration:reduced()?0:250});open();});
   item.markers.push(m);
  }
- for(const s of sites){const point=markerPoint(s);if(point)add(point.coordinates,s.name,()=>popupHtml(s));else{const list=groups.get(s.district)||[];list.push(s);groups.set(s.district,list);}}
+ for(const s of sites){const point=markerPoint(s);if(point)add(point.coordinates,s.name,()=>popupHtml(s),false,s);else{const list=groups.get(s.district)||[];list.push(s);groups.set(s.district,list);}}
  for(const [district,list] of groups){if(!districts[district])continue;add(districts[district],district+': '+list.length+' sedes',()=>'<strong>'+esc(district)+'</strong><p>Área referencial, no marca el domicilio exacto.</p>'+list.map(s=>'<p>'+esc(s.name)+' <button data-action="book" data-center="'+esc(s.id)+'">Ver sede</button></p>').join(''),true);}
  status.textContent=sites.length+' sedes filtradas. '+(groups.size?'Las ubicaciones pendientes se agrupan por distrito.':'Selecciona un marcador para ver la fotografía, dirección y enlaces de la sede.');
  map.resize();if(visiblePoints===1)map.jumpTo({center:bounds.getCenter(),zoom:15});else if(visiblePoints>1)map.fitBounds(bounds,{padding:45,maxZoom:14,duration:0});
 }
-export function routeMarkup(c){return '<details class="route-panel"><summary>Cómo llegar · mapa y dirección</summary><p><strong>'+esc(c.name)+'</strong> · '+esc(c.address)+', '+esc(c.district)+'</p>'+photoMarkup(c,'detail')+locationMarkup(c)+'<div class="route-canvas" aria-label="Mapa de ubicación de referencia"></div><div class="route-controls"><button type="button" class="btn outline" data-map-origin>Usar mi ubicación</button><label>Punto de partida<input data-map-address placeholder="Dirección o distrito" maxlength="180" autocomplete="street-address"></label><button type="button" class="btn primary" data-map-calc>Consultar recorrido</button><p role="status" class="route-status"></p><a class="text-btn route-out" target="_blank" rel="noopener noreferrer">Abrir navegación externa</a></div></details>';}
+export function focusDirectorySite(el,id){maps.get(el)?.focusSites?.get(id)?.();}
+export function routeMarkup(c){return '<details class="route-panel"><summary>Cómo llegar · mapa y dirección</summary><p><strong>'+esc(c.name)+'</strong><br>'+esc(c.address)+', '+esc(c.district)+'</p>'+photoMarkup(c,'detail')+locationMarkup(c)+'<div class="route-canvas" aria-label="Mapa de ubicación de referencia"></div><div class="route-controls"><button type="button" class="btn outline" data-map-origin>'+icon('near',20)+' Usar mi ubicación</button><label>Punto de partida<input data-map-address placeholder="Dirección o distrito de Lima" maxlength="180" autocomplete="street-address"></label><p role="status" class="route-status"></p><a class="btn primary route-out" target="_blank" rel="noopener noreferrer">Consultar recorrido en Google Maps '+icon('arrow',18)+'</a>'+(mapConfig.router?'<button type="button" class="btn outline" data-map-calc>Calcular recorrido integrado</button>':'')+'<p class="micro">Google Maps calcula el trayecto real, la distancia y el tiempo según la dirección indicada.</p></div></details>';}
 const external=mapsDirections;
 async function fetchJSON(url){const r=await fetch(url,{signal:AbortSignal.timeout(12000),credentials:'omit'});if(!r.ok)throw Error('Servicio no disponible');return r.json();}
-export function bindRoute(root,c){
+export function bindRoute(root,c,initialOrigin=null){
  const details=root.querySelector('.route-panel');if(!details)return;
- const el=details.querySelector('.route-canvas'),status=details.querySelector('.route-status'),link=details.querySelector('.route-out'),input=details.querySelector('[data-map-address]');let origin,item,originMarker;
- link.href=external(c,'');
+ const el=details.querySelector('.route-canvas'),status=details.querySelector('.route-status'),link=details.querySelector('.route-out'),input=details.querySelector('[data-map-address]');let origin=initialOrigin,item,originMarker,locationRequest=0;
+ link.href=external(c,origin||'');if(origin)status.textContent='Ubicación de partida seleccionada. Abre Google Maps para consultar el trayecto.';
  const point=markerPoint(c);
- async function start(){if(!details.open){releaseMap(el);item=null;return;}item=await mapInstance(el);if(!item||!details.open){releaseMap(el);item=null;return;}const p=point?.coordinates||districts[c.district];if(p){item.map.jumpTo({center:p,zoom:point?14:11});if(point&&!item.markers.length)item.markers.push(new item.gl.Marker({color:'#870d3c'}).setLngLat(p).setPopup(new item.gl.Popup().setHTML(popupHtml(c))).addTo(item.map));}status.textContent=point?'Ubicación documentada en Google Maps.':'Mapa del distrito, la ubicación exacta de esta sede aún no está verificada.';item.map.resize();}
+ async function start(){if(!details.open){releaseMap(el);item=null;return;}item=await mapInstance(el);if(!item||!details.open){releaseMap(el);item=null;return;}const p=point?.coordinates||districts[c.district];if(p){item.map.jumpTo({center:p,zoom:point?14:11});if(point&&!item.markers.length)item.markers.push(new item.gl.Marker({color:'#870d3c'}).setLngLat(p).setPopup(new item.gl.Popup().setHTML(popupHtml(c))).addTo(item.map));}if(!status.textContent)status.textContent=point?'Ubicación documentada en Google Maps.':'Mapa del distrito, la ubicación exacta de esta sede aún no está verificada.';item.map.resize();}
  details.addEventListener('toggle',start);if(details.open)start();
- details.querySelector('[data-map-origin]').onclick=async()=>{status.textContent='Buscando tu ubicación…';try{origin=await locate();input.value='';link.href=external(c,origin);status.textContent='Ubicación obtenida. Pulsa Consultar recorrido.';if(item){originMarker?.remove();originMarker=new item.gl.Marker({color:'#205b45'}).setLngLat([origin[1],origin[0]]).addTo(item.map);} }catch{status.textContent='No se pudo obtener tu ubicación. Escríbela manualmente.';}};
- input.oninput=()=>{origin=undefined;link.href=external(c,input.value.trim());};
- details.querySelector('[data-map-calc]').onclick=async()=>{
-  const address=input.value.trim();link.href=external(c,origin||address);
+ details.querySelector('[data-map-origin]').onclick=async e=>{const b=e.currentTarget,request=++locationRequest;b.disabled=true;status.textContent='Buscando tu ubicación…';try{const coords=await locate();if(request!==locationRequest)return;origin=coords;input.value='';link.href=external(c,origin);status.textContent='Ubicación obtenida. Abre Google Maps para consultar el recorrido.';if(item&&el.isConnected){originMarker?.remove();originMarker=new item.gl.Marker({color:'#205b45'}).setLngLat([origin[1],origin[0]]).addTo(item.map);} }catch(err){if(request!==locationRequest)return;status.textContent=err?.code===1?'Permiso de ubicación denegado. Puedes escribir tu dirección.':'No se pudo obtener la ubicación. Escribe tu punto de partida.';}finally{b.disabled=false;}};
+ input.oninput=()=>{locationRequest++;origin=undefined;originMarker?.remove();originMarker=null;const address=input.value.trim();link.href=external(c,address?address+', Lima, Perú':'');status.textContent=address?'Dirección de partida ingresada. Abre Google Maps para consultar el trayecto.':'Elige tu ubicación o introduce una dirección.';};
+ const calc=details.querySelector('[data-map-calc]');if(calc)calc.onclick=async()=>{
+  const address=input.value.trim();link.href=external(c,origin||(address?address+', Lima, Perú':''));
   if(!origin&&!address){status.textContent='Introduce una dirección o usa tu ubicación.';return;}
   if(!point||!mapConfig.router||(!origin&&!mapConfig.geocoder)){status.textContent='El recorrido exacto se puede calcular con la navegación externa. El mapa integrado no tiene aún todos los datos necesarios.';return;}
   status.textContent='Calculando recorrido…';

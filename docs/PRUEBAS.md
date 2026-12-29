@@ -32,3 +32,15 @@
 - En Lista, abrir la foto original y Datos y fuentes. En Mapa, seleccionar las sedes y comprobar que el zoom se ajusta al filtro.
 - Si una foto externa falla, la tarjeta ofrece un acceso al original y el marcador usa un símbolo; no se presenta una foto de otro centro.
 - Realizar comprobación visual en PC y móvil con conexión a Internet. La carga de fotografías de terceros y la disponibilidad de Street View dependen de cada proveedor.
+
+
+## Rediseño integral · verificación 29/12/2026
+
+- Ejecutar `npm test` y `npm run build`, comprobar sintaxis de todos los módulos ES.
+- Verificar 320 / 390 / 768 / 1366 / 1920 px en claro y oscuro. Cambiar tamaño al 160 %, menú y scroll; debe quedar texto legible sin desbordamientos.
+- Escribir «Surco», «Oftalmolgoía», y elegir una sugerencia con teclado. Abrir búsqueda reciente. En directorio filtrar, limpiar, comparar hasta tres, marcar favorito y volver a consultar.
+- Probar selectores personalizados del directorio, registro, guía y simulador; selección por teclado, búsqueda interna, cierre Escape, campos obligatorios y actualización de servicios.
+- En simulador abrir calendario, cambiar mes, seleccionar fecha no pasada, comparar, aplicar una fecha favorable si existe, elegir turno y avanzar recorrido de farmacia. Revisar etiquetas ficticias.
+- Denegar geolocalización, elegir sede y escribir «Surco, Bolichera». Debe actualizar el estado y abrir Google Maps con origen y destino. Al permitir geolocalización, revisar listado por distancia en línea recta.
+- Abrir inicio de sesión/registro, mostrar y ocultar contraseña, validar tres reglas, guardar una visita ficticia, editar/cancelar recordatorio y exportar calendario. Cuentas de ejemplo dentro de un acordeón.
+- Las pruebas de Node no sustituyen las verificaciones visuales y de servicios externos. El servicio de nube y el enrutador integrado están sin configurar.

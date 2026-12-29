@@ -9,83 +9,87 @@
 <link rel="apple-touch-icon" href="./assets/app-192.png">
 <link rel="icon" href="./assets/simbolo.png">
 <link rel="preload" as="image" href="./assets/portada.webp">
-<link rel="stylesheet" href="./estilos.css"><title>Te Acompaño · Tu bienestar es lo primero</title>
-<link rel="stylesheet" href="./expo.css?v=20261219">
-<link rel="stylesheet" href="./rediseño.css">
-<link rel="stylesheet" href="./interfaz.css?v=20261228">
-<script type="module" src="./js/expo.js"></script>
+<title>Te Acompaño · Tu salud, siempre cerca</title>
+<link rel="stylesheet" href="./interfaz.css?v=20261229-2">
+<script type="module" src="./js/expo.js?v=20261229-2"></script>
 </head>
 <body>
 <a class="skip" href="#contenido">Saltar al contenido</a>
-<header>
-<div class="wrap bar"><a class="brand" href="#inicio" aria-label="Te Acompaño, inicio"><img src="./assets/logo.png" alt="Te Acompaño" width="520" height="144"></a>
-<nav id="nav" aria-label="Navegación principal"><a class="current" href="#inicio">Inicio</a><a href="#centros">Centros de salud</a><a href="#servicios">Servicios</a><a href="#nosotros">Sobre nosotros</a><a href="#ayuda">Ayuda</a><a href="#app">Nuestra app</a>
-</nav>
-<div class="head-actions"><button id="head-account" class="btn outline" data-action="account">Iniciar sesión</button><button class="btn primary head-cta" data-action="consult"><span data-icon="calendar" data-size="18"></span><span class="cta-full">Consultar mi cita</span><span class="cta-short">Mis citas</span></button><button id="menu" class="icon-button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav"><span data-icon="menu"></span></button>
+<header class="site-header">
+<div class="wrap bar">
+<a class="brand" href="#inicio" aria-label="Te Acompaño, inicio"><img src="./assets/simbolo.png" alt="" width="176" height="192"><span>Te Acompaño</span></a>
+<nav id="nav" aria-label="Navegación principal"><a class="current" href="#inicio" aria-current="location">Inicio</a><a href="#centros">Centros de salud</a><a href="#servicios">Servicios</a><a href="#nosotros">Nosotros</a><a href="#app">Nuestra app</a><a href="#ayuda">Ayuda</a></nav>
+<div class="head-actions">
+<button id="reading" class="icon-button preferences-button" type="button" aria-label="Accesibilidad y apariencia" title="Accesibilidad y apariencia" aria-expanded="false" aria-controls="reading-options"><span data-icon="accessibility"></span></button>
+<button id="head-account" class="btn outline account-button" data-action="account">Iniciar sesión</button>
+<button class="btn primary head-cta" data-action="consult"><span data-icon="calendar" data-size="18"></span><span class="cta-full">Mis citas</span><span class="cta-short">Citas</span></button>
+<button id="menu" class="icon-button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav"><span data-icon="menu"></span></button>
 </div>
+</div>
+<div id="reading-options" class="preferences" hidden>
+<div class="preference-heading"><strong>Accesibilidad</strong><button type="button" id="close-reading" class="icon-button" aria-label="Cerrar preferencias"><span data-icon="close"></span></button></div>
+<div class="preference-group"><label for="font-size">Tamaño del texto <output id="font-size-value">100%</output></label><div class="text-size-controls"><button type="button" id="font-down" class="btn outline" aria-label="Reducir texto">A−</button><input type="range" id="font-size" min="100" max="160" step="10" value="100"><button type="button" id="font-up" class="btn outline" aria-label="Aumentar texto">A+</button></div><button id="font-reset" type="button" class="text-btn">Restablecer tamaño</button></div>
+<div class="preference-group"><span class="preference-label">Apariencia</span><div id="theme" class="theme-options" role="group" aria-label="Apariencia"><button type="button" data-theme-choice="light" aria-pressed="false"><span data-icon="sun"></span>Claro</button><button type="button" data-theme-choice="dark" aria-pressed="false"><span data-icon="moon"></span>Oscuro</button><button type="button" data-theme-choice="auto" aria-pressed="false"><span data-icon="monitor"></span>Sistema</button></div></div>
+<label class="check-label"><input id="reduce-motion" type="checkbox">Reducir animaciones</label>
 </div>
 </header>
 <main id="contenido">
 <section id="inicio" class="hero">
 <div class="wrap hero-grid">
 <div class="hero-copy">
-<p class="eyebrow"><i></i> Orientación en salud · Lima</p>
-<h1>Prepara tu<br><em>visita médica</em><span class="title-dot">.</span>
-</h1>
-<p class="lede">Encuentra un centro de salud cercano, revisa los requisitos y prepara tu próxima visita o la de un familiar.</p>
-<div class="tools"><button id="reading" aria-expanded="false" aria-controls="reading-options">A+ Configurar texto</button><button id="theme" type="button" aria-pressed="false">Modo oscuro</button></div><div id="reading-options" class="reading-options" hidden><label for="font-size">Tamaño del texto <output id="font-size-value">100%</output></label><input type="range" id="font-size" min="100" max="160" step="10" value="100"></div><form id="hero-search"><label for="hero-q">Buscar un centro de salud</label>
-<div class="searchbox"><span data-icon="search" data-size="22"></span><input id="hero-q" type="search" autocomplete="off" aria-describedby="search-status" placeholder="Sede, distrito o especialidad"><button class="btn primary" type="submit" disabled>Buscar</button>
-</div><p id="search-status" class="micro" role="status">Prueba con «Oftalmología» o «Surco».</p><div id="suggestions" hidden></div>
-</form><button class="location" data-action="locate"><span data-icon="near" data-size="17"></span>Usar mi ubicación</button><button type="button" class="text-btn" id="open-expo">Simular mi visita</button>
-<p class="micro" id="geo-msg" role="status">
-</p>
+<p class="eyebrow"><span data-icon="heart" data-size="17"></span> Tu salud, en buenas manos</p>
+<h1>Prepara tu visita médica <em>sin complicaciones.</em></h1>
+<p class="lede">Encuentra el centro adecuado, conoce los requisitos y organiza una visita para ti o para alguien que quieres.</p>
+<form id="hero-search" class="hero-search"><label for="hero-q">¿Dónde necesitas atenderte?</label>
+<div class="searchbox"><span data-icon="search" data-size="23"></span><input id="hero-q" type="search" autocomplete="off" aria-describedby="search-status" placeholder="Sede, distrito o especialidad"><button class="btn primary" type="submit" disabled>Buscar <span data-icon="arrow" data-size="17"></span></button></div><p id="search-status" class="micro" role="status">Prueba con «Oftalmología» o «Surco».</p><div id="suggestions" class="search-suggestions" hidden></div>
+</form>
+<div class="hero-actions"><button class="btn outline" data-action="locate"><span data-icon="near" data-size="19"></span> Buscar por ubicación</button><button type="button" class="text-btn" id="open-expo"><span data-icon="play" data-size="18"></span> Simular mi visita</button></div>
+<p class="micro" id="geo-msg" role="status"></p>
 </div>
 <figure class="hero-visual"><img src="./assets/portada.webp" alt="Una adulta mayor y su hija sonríen mientras caminan juntas en un parque." width="1536" height="1024" fetchpriority="high">
-<div class="photo-shadow">
-</div><figcaption><span class="photo-icon" data-icon="people" data-size="22"></span><span>Salud en familia<small>Para adultos mayores y acompañantes</small></span></figcaption>
+<div class="hero-photo-gradient"></div><figcaption><span class="photo-icon" data-icon="people" data-size="26"></span><span><strong>Juntos, cada paso es más fácil.</strong><small>Para ti y las personas que te acompañan.</small></span></figcaption>
+<div class="hero-stat"><span data-icon="pin"></span><div><strong id="hero-center-count">20 sedes</strong><small>Directorio de Lima</small></div></div>
 </figure>
 </div>
 </section>
 <section class="quick wrap" aria-labelledby="quick-heading">
-<h2 class="small-heading" id="quick-heading">Accesos rápidos</h2>
+<div class="section-heading compact-heading"><h2 id="quick-heading">¿Cómo podemos ayudarte?</h2></div>
 <div class="quick-grid">
-<button class="quick-card" data-action="book"><span class="tile" data-icon="calendar"></span>Pedir una cita médica</button><a class="quick-card" href="#centros"><span class="tile" data-icon="center"></span>Buscar centros de salud</a><button class="quick-card" data-action="requirements"><span class="tile" data-icon="list"></span>Ver requisitos</button><a class="quick-card" href="#ayuda"><span class="tile" data-icon="help"></span>Necesito ayuda</a>
+<button class="quick-card" data-action="book"><span class="tile tile-rose" data-icon="calendar"></span><span><strong>Preparar una cita</strong><small>Organiza tu atención</small></span><span class="quick-arrow" data-icon="arrow" data-size="18"></span></button>
+<a class="quick-card" href="#centros"><span class="tile tile-mint" data-icon="center"></span><span><strong>Buscar una sede</strong><small>Explora el directorio</small></span><span class="quick-arrow" data-icon="arrow" data-size="18"></span></a>
+<button class="quick-card" data-action="requirements"><span class="tile tile-lilac" data-icon="list"></span><span><strong>Ver requisitos</strong><small>Documentos y cobertura</small></span><span class="quick-arrow" data-icon="arrow" data-size="18"></span></button>
+<a class="quick-card" href="#ayuda"><span class="tile tile-sand" data-icon="help"></span><span><strong>Recibir ayuda</strong><small>Resuelve tus dudas</small></span><span class="quick-arrow" data-icon="arrow" data-size="18"></span></a>
 </div>
 </section>
 <section id="centros" class="wrap section" tabindex="-1">
-<p class="eyebrow"><i></i> Directorio de Lima</p>
-<h2>Centros de salud</h2>
-<p class="intro">Encuentra una sede por distrito, especialidad o cobertura. Compara hasta tres centros.</p>
-<div class="filters"><label>Buscar<input type="search" id="center-q" placeholder="Sede o especialidad"></label><label>Distrito<select id="filter-district"></select></label><label>Tipo de sede<select id="filter-type"></select></label><label>Servicio<select id="filter-service"></select></label><label>Cobertura<select id="filter-mode"></select></label>
+<div class="section-heading"><div><p class="eyebrow">Directorio de Lima</p><h2>Centros de salud cerca de ti</h2><p class="intro">Encuentra una sede por distrito, especialidad o cobertura.</p></div><span class="directory-label"><span data-icon="map" data-size="18"></span> Explora Lima</span></div>
+<div class="directory-toolbar"><div class="filter-heading"><span data-icon="filter" data-size="19"></span><strong>Filtrar establecimientos</strong><button class="text-btn" id="clear">Limpiar filtros</button></div><div class="filters"><label>Buscar<input type="search" id="center-q" placeholder="Sede o especialidad"></label><label>Distrito<select id="filter-district"></select></label><label>Tipo de sede<select id="filter-type"></select></label><label>Servicio<select id="filter-service"></select></label><label>Cobertura<select id="filter-mode"></select></label>
 </div>
-<div class="insurance-chips" id="insurance-chips" aria-label="Filtrar por cobertura"></div><div class="results-line"><span id="count" role="status"></span><div class="view-modes" role="group" aria-label="Visualización de resultados"><button id="list-mode" class="btn outline" aria-pressed="true">Lista</button><button id="map-mode" class="btn outline" aria-pressed="false">Mapa</button></div><button class="text-btn" id="clear">Limpiar filtros</button>
+<div class="insurance-chips" id="insurance-chips" aria-label="Filtrar por cobertura"></div></div><div class="results-line"><span id="count" role="status"></span><div class="view-modes" role="group" aria-label="Visualización de resultados"><button id="list-mode" class="btn outline" aria-pressed="true">Lista</button><button id="map-mode" class="btn outline" aria-pressed="false">Mapa</button></div>
 </div>
 <aside id="compare" hidden></aside><div id="directory-map" class="map-layout" hidden><div id="map-canvas" class="map-canvas" aria-label="Mapa de centros de salud"></div><div id="map-list" class="map-list"></div><p class="micro" id="map-status" role="status"></p></div><div class="directory" id="directory">
 </div><div class="directory-more" id="directory-more" hidden><button type="button" class="btn outline" id="load-more">Ver más establecimientos</button></div>
 </section>
-<dialog id="expo-dialog" class="showcase-dialog" aria-labelledby="expo-title"><div class="dialog-top"><strong>Simulador de atención</strong><button class="icon-button" id="close-expo" aria-label="Cerrar simulador">×</button></div><section id="expo" class="section expo" aria-labelledby="expo-title">
-<p class="eyebrow">Demostración interactiva</p><h2 id="expo-title">De la cita al recojo</h2>
-<p>Compara sedes y ensaya una atención completa. Los turnos, la ocupación, el tráfico y los pedidos de esta sección son simulados.</p>
-<form id="expo-form" class="expo-grid">
-<label>Servicio<select name="service"></select></label><label>Distrito de partida<select name="district"></select></label>
-<label>Fecha<input name="date" type="date" required></label><label>Solicito la cita<select name="patient"><option>Para mí</option><option>Para un familiar</option></select></label>
-<button class="btn primary">Comparar sedes y fechas</button>
+<dialog id="expo-dialog" class="showcase-dialog" aria-labelledby="expo-title"><div class="dialog-top"><div class="dialog-brand"><span class="tile tile-rose" data-icon="calendar" data-size="20"></span><span><strong>Simulador de atención</strong><small>Experiencia de demostración</small></span></div><button class="icon-button" id="close-expo" aria-label="Cerrar simulador"><span data-icon="close"></span></button></div><section id="expo" class="expo" aria-labelledby="expo-title">
+<h2 id="expo-title">Prepara tu recorrido de atención</h2>
+<p class="sub">Ensaya la preparación de una cita y el recojo de farmacia. Los turnos, ocupación y tráfico son ficticios.</p>
+<ol class="expo-steps" aria-label="Etapas del simulador"><li data-expo-step="0" aria-current="step"><span>1</span>Atención</li><li data-expo-step="1"><span>2</span>Comparación</li><li data-expo-step="2"><span>3</span>Turno</li><li data-expo-step="3"><span>4</span>Visita</li></ol>
+<form id="expo-form" class="expo-form">
+<div class="expo-inputs"><label>Especialidad<select name="service"></select></label><label>Distrito de partida<select name="district"></select></label><label>Fecha de atención<input name="date" type="date" required></label><label>Solicito la cita<select name="patient"><option>Para mí</option><option>Para un familiar</option></select></label></div>
+<div class="expo-form-action"><button type="submit" class="btn primary">Comparar sedes <span data-icon="arrow" data-size="18"></span></button></div>
 </form>
-<p id="expo-status" role="status"></p><div id="expo-results" class="expo-grid"></div><div id="expo-map"></div>
-<div id="expo-case" class="expo-case" aria-live="polite"></div>
+<p id="expo-status" role="status"></p><div id="expo-results" class="expo-grid"></div><div id="expo-map"></div><div id="expo-case" class="expo-case" aria-live="polite"></div>
 </section></dialog>
 <section id="servicios" class="band">
 <div class="wrap">
-<p class="eyebrow"><i></i> Servicios</p>
-<h2>¿Qué necesitas hacer?</h2>
+<div class="section-heading"><div><p class="eyebrow">Servicios</p><h2>La atención que necesitas</h2><p class="intro">Explora los establecimientos según su tipo de atención.</p></div></div>
 <div id="bento" class="bento-grid" aria-label="Tipos de centros de salud"></div>
 </div>
 </section>
 
 <section id="nosotros" class="about">
 <div class="wrap about-grid">
-<div class="about-mark"><img width="110" height="120" src="./assets/simbolo.png" alt="">
-</div>
+<div class="about-mark"><img width="176" height="192" src="./assets/simbolo.png" alt=""><div><strong>Te Acompaño</strong><p>Más autonomía, menos incertidumbre.</p></div></div>
 <div>
 <p class="eyebrow"><i></i> Sobre nosotros</p>
 <h2>Una visita más fácil de preparar.</h2>
@@ -95,7 +99,7 @@
 </section>
 <section id="app" class="app-section">
 <div class="wrap app-card">
-<div class="app-copy"><p class="eyebrow"><i></i> Próximamente</p><h2>Tu salud, siempre cerca.</h2><p>Estamos diseñando Te Acompaño para tu celular, junto con Alim, el futuro asistente de orientación en salud.</p><p class="micro">La app y el asistente todavía no están disponibles.</p></div>
+<div class="app-copy"><p class="eyebrow">Nuestra app · Próximamente</p><h2>Tu salud, siempre cerca.</h2><p>Estamos diseñando Te Acompaño para tu celular, junto con Alim, el futuro asistente de orientación en salud.</p><p class="micro">La app y el asistente todavía no están disponibles.</p></div>
 <div class="device-gallery" aria-label="Previsualizaciones conceptuales en desarrollo">
 <figure class="device-preview"><div class="device phone"><div class="device-screen"><span class="device-notch"></span><span class="device-home"></span></div></div><figcaption><strong>Te Acompaño</strong><small>Aplicación móvil</small></figcaption></figure>
 <figure class="device-preview"><div class="device phone ai-phone"><div class="device-screen ai-screen"><span class="device-notch"></span><div class="ai-orb" aria-hidden="true"></div><span class="device-home"></span></div></div><figcaption><strong>Alim</strong><small>Asistente de IA en desarrollo</small></figcaption></figure>
@@ -126,16 +130,16 @@
 </section>
 </main>
 <footer>
-<div class="wrap footer-new"><div><img src="./assets/logo.png" alt="Te Acompaño" width="180" height="50"><p>Orientación en salud para las familias del Perú.</p></div><div><h3>Explorar</h3><a href="#centros">Centros de salud</a><a href="#servicios">Servicios</a><a href="#app">Nuestra app</a></div><div><h3>Te ayudamos</h3><a href="#ayuda">Preguntas frecuentes</a><button data-action="report">Sugerencias y reportes</button></div><div><h3>Información</h3><a href="#nosotros">Sobre nosotros</a><button data-action="privacy">Privacidad y datos</button><a href="#contacto">Contacto</a></div><small class="footer-copy">© 2026 Te Acompaño. Todos los derechos reservados.</small>
+<div class="wrap footer-new"><div><a class="brand footer-brand" href="#inicio"><img src="./assets/simbolo.png" alt="" width="176" height="192"><span>Te Acompaño</span></a><p>Orientación en salud para las familias del Perú.</p></div><div><h3>Explorar</h3><a href="#centros">Centros de salud</a><a href="#servicios">Servicios</a><a href="#app">Nuestra app</a></div><div><h3>Te ayudamos</h3><a href="#ayuda">Preguntas frecuentes</a><button data-action="report">Sugerencias y reportes</button></div><div><h3>Información</h3><a href="#nosotros">Sobre nosotros</a><button data-action="privacy">Privacidad y datos</button><a href="#contacto">Contacto</a></div><small class="footer-copy">© 2026 Te Acompaño. Todos los derechos reservados.</small>
 </div>
 </footer>
 <dialog id="dialog" aria-labelledby="dialog-title">
-<div class="dialog-top"><span>Te Acompaño</span><button class="icon-button" id="dialog-close" aria-label="Cerrar ventana"><span data-icon="close"></span></button>
+<div class="dialog-top"><div class="dialog-brand"><img src="./assets/simbolo.png" alt="" width="32" height="35"><strong>Te Acompaño</strong></div><button class="icon-button" id="dialog-close" aria-label="Cerrar ventana"><span data-icon="close"></span></button>
 </div>
 <div id="dialog-content">
 </div>
 </dialog>
 <div id="announcement" class="sr" role="status">
-</div><script type="module" src="./js/main.js?v=20261228"></script>
+</div><script type="module" src="./js/main.js?v=20261229-2"></script>
 </body>
 </html>
