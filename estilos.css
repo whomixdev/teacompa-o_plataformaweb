@@ -380,7 +380,7 @@ h1 em {
   pointer-events:none
 }
 
-figcaption {
+.hero-visual figcaption {
   position:absolute;
   bottom:23px;
   left:24px;
@@ -392,7 +392,7 @@ figcaption {
   text-shadow:0 1px 4px #402c28
 }
 
-figcaption small {
+.hero-visual figcaption small {
   display:block;
   font-weight:500;
   font-size:.86rem
@@ -406,7 +406,7 @@ figcaption small {
   background:#ffffff29;
   border:1px solid #ffffffb0;
   border-radius:50%;
-  backdrop-filter:blur(6px)
+  backdrop-filter:none
 }
 
 .quick {
@@ -751,7 +751,7 @@ dialog {
 
 dialog::backdrop {
   background:#2e19245e;
-  backdrop-filter:blur(3px)
+  backdrop-filter:none
 }
 
 dialog[open] {

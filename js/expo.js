@@ -1,3 +1,4 @@
+import {routeMarkup,bindRoute} from './maps.js';
 import {facilities} from './facilities.js';
 import {esc,opt} from './ui.js';
 import {daysAhead, distance} from './data.js';
@@ -73,10 +74,8 @@ form.addEventListener('submit',e=>{
  }).join('');
 });
 function renderMap(site){
- const url=new URL('https://maps.google.com/maps');
- url.searchParams.set('q',destination(site));
- url.searchParams.set('output','embed');
- map.innerHTML='<h3>Mapa de '+esc(site.name)+'</h3><iframe loading="lazy" title="Google Maps: '+esc(site.name)+'" src="'+esc(url)+'" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><div class="expo-actions">'+link(maps(site),'Cómo llegar desde Google Maps')+'</div>';
+ map.innerHTML='<h3>Mapa de '+esc(site.name)+'</h3>'+routeMarkup(site);
+ bindRoute(map,site);map.querySelector('.route-panel').open=true;
 }
 const stages=['Solicitud enviada','Cita confirmada','Atención completada','Receta emitida y pedido en preparación','Listo para recoger','Pedido recogido'];
 const actions=['Confirmar desde la sede','Completar atención','Emitir receta de prueba','Marcar listo desde farmacia','Confirmar recojo'];

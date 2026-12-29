@@ -1,3 +1,4 @@
+import {cloudEnabled} from './cloud.js';
 import { plan } from './plan.js';
 import { $, btn, field, view, formData, fact, esc, state, error } from './ui.js';
 import { access } from './account.js';
@@ -22,14 +23,14 @@ export function saveAppointment(f) {
 export async function visits() {
     return access(async p=>{
         const all=await appointments(p.emailKey), current=all.filter(a=>a.kind==='visit'), old=all.filter(a=>a.kind!=='visit');
-        const entries=current.map(a=>'<button class="list-button" data-do="open" data-id="'+esc(a.id)+'"><span><strong>'+esc(findSite(a.center)?.name)+'</strong><small>'+esc(showSlot(a.slot))+' · '+esc(a.service)+'</small></span></button>').join('');
-        view('Mis citas','<p class="sub">Hola, '+esc(p.name.split(' ')[0])+'. Aquí están las visitas que guardaste en este navegador.</p><div class="stack">'+(entries || '<p class="empty">Todavía no has guardado una visita. Cuando la sede te confirme tu turno, anótalo aquí.</p>') + (old.length?btn('Consultar citas de demostración anteriores','legacy'):'') + '</div><div class="actions">'+btn('Pedir una cita médica','book','primary')+'</div>',{open:el=>detail(current.find(a=>a.id===el.dataset.id)),legacy:()=>legacy(),book:()=>document.querySelector('.quick [data-action=book]').click()});
+        const entries=current.map(a=>'<button class="list-button" data-do="open" data-id="'+esc(a.id)+'"><span><strong>'+esc(findSite(a.center)?.name || 'Sede')+'</strong><small>'+esc(showSlot(a.slot))+' · '+esc(a.service)+(a.demo?' · Demostración':'')+'</small></span></button>').join('');
+        view('Mis citas','<p class="sub">Hola, '+esc(p.name.split(' ')[0])+'. Aquí están tus visitas guardadas'+(cloudEnabled?' en tu cuenta.':' en este navegador.')+'</p><div class="stack">'+(entries || '<p class="empty">Todavía no has guardado una visita. Cuando la sede te confirme tu turno, anótalo aquí.</p>') + (old.length?btn('Consultar citas de demostración anteriores','legacy'):'') + '</div><div class="actions">'+btn('Pedir una cita médica','book','primary')+'</div>',{open:el=>detail(current.find(a=>a.id===el.dataset.id)),legacy:()=>legacy(),book:()=>document.querySelector('.quick [data-action=book]').click()});
     });
 }
 function detail(a) {
     const c=findSite(a.center);
     const tips=a.stage?plan(c,a).steps:[]; const summary=[c.name,c.address+', '+c.district,showSlot(a.slot),a.service].concat(tips).join('. ');
-    view('Mi visita', '<p class="sub">Fecha y hora registradas por ti · Lima</p>' + fact([['Paciente',a.patient],['Sede',c.name],['Dirección',c.address+', '+c.district],['Fecha y hora',showSlot(a.slot)],['Servicio',a.service],['Cobertura',a.mode],['Acompañante',a.companion]]) + '<div class="actions">'+btn('Cómo llegar','route','primary')+('speechSynthesis' in window?btn('Escuchar mi visita','speak'):'')+'</div><h3>Antes de salir</h3>'+tips.map(t=>'<p>'+esc(t)+'</p>').join('')+'<div class="stack">'+tasks.map((v,i)=>'<label class="check-label"><input type="checkbox" data-task="'+i+'" '+(a.checklist?.includes(i)?'checked':'')+'>'+v+'</label>').join('')+'</div><div class="actions">'+btn('Compartir con mi acompañante','preview')+btn('Volver a mis citas','list')+'</div>',{
+    view('Mi visita', '<p class="sub">'+(a.demo?'Visita de demostración · datos ficticios':'Fecha y hora registradas por ti · Lima')+'</p>' + fact([['Paciente',a.patient],['Sede',c.name],['Dirección',c.address+', '+c.district],['Fecha y hora',showSlot(a.slot)],['Servicio',a.service],['Cobertura',a.mode],['Acompañante',a.companion]]) + '<div class="actions">'+btn('Cómo llegar','route','primary')+('speechSynthesis' in window?btn('Escuchar mi visita','speak'):'')+'</div><h3>Antes de salir</h3>'+tips.map(t=>'<p>'+esc(t)+'</p>').join('')+'<div class="stack">'+tasks.map((v,i)=>'<label class="check-label"><input type="checkbox" data-task="'+i+'" '+(a.checklist?.includes(i)?'checked':'')+'>'+v+'</label>').join('')+'</div><div class="actions">'+btn('Compartir con mi acompañante','preview')+btn('Volver a mis citas','list')+'</div>',{
         route:()=>routing(c),list:visits,
         speak(){speechSynthesis.cancel();const voice=new SpeechSynthesisUtterance(summary);voice.lang='es-PE';speechSynthesis.speak(voice);},
         change:async e=>{if(e.target.dataset.task===undefined) return;const i=Number(e.target.dataset.task),checked=e.target.checked;try {await updateChecklist(a,a.owner,i,checked);a.checklist=tasks.map((_,i)=>i).filter(i=>$('#dialog [data-task="'+i+'"]')?.checked);}catch(err){e.target.checked=!checked;throw err;}},
