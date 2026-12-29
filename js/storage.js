@@ -1,4 +1,4 @@
-import {cloudEnabled,cloudVisits,saveCloudVisit,cloudChecklist} from './cloud.js';
+import {cloudEnabled,cloudVisits,saveCloudVisit,cloudChecklist,updateCloudVisit} from './cloud.js?v=20261229-2';
 import { demo, demoKey, initialAppointment } from './data.js';
 const key = s => s.trim().toLowerCase();
 let ready;
@@ -61,4 +61,10 @@ export function updateChecklist(visit, owner, index, checked) {
 
 export function updateLocalProfile(owner,fields){
  return run('profiles','readwrite',s=>{const r=s.get(key(owner));r.onsuccess=()=>{if(r.result){const prev=r.result;s.put({...prev,...fields,emailKey:prev.emailKey,email:prev.email,salt:prev.salt,hash:prev.hash});}};});
+}
+
+export async function updateVisit(a,patch){
+ const safe=Object.fromEntries(Object.entries(patch).filter(([key])=>['slot','patient','companion','status'].includes(key)));
+ if(cloudEnabled)return updateCloudVisit(a,safe);
+ return run('appointments','readwrite',(s,set)=>{const r=s.get(a.id);r.onsuccess=()=>{const original=r.result;if(!original||original.kind!=='visit'||original.owner!==a.owner){s.transaction.abort();return;}const next={...original,...safe};s.put(next);set(next);};});
 }

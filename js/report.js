@@ -1,5 +1,5 @@
 import { facilities } from './facilities.js';
-import { $, btn, field, formData, select, view, state, close, esc } from './ui.js';
+import { $, btn, field, formData, select, view, state, close, esc } from './ui.js?v=20261229-2';
 
 const recipient = 'whomy.xhitf@gmail.com';
 export function report() {

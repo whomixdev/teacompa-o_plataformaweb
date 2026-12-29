@@ -1,4 +1,6 @@
-import { icon } from './icons.js';
+import { icon, fillIcons } from './icons.js?v=20261229-2';
+import { enhanceControls } from './controls.js?v=20261229-2';
+export { enhanceControls };
 import { getCenter, requirements, route, distance } from './data.js';
 export const $ = s => document.querySelector(s);
 export const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -19,33 +21,7 @@ const dlg = $('#dialog'), content = $('#dialog-content');
 export function view(title, html, handlers = {}, opts = {}) { clearTimeout(closeTimer); dlg.classList.remove('closing'); if (!dlg.open) {
     restore = document.activeElement;
     dlg.showModal();
-} guard = opts.guard || null; activeHandlers = handlers; content.innerHTML = '<div class="panel-page">' + (opts.above || '') + '<h2 id="dialog-title" tabindex="-1">' + esc(title) + '</h2>' + html + '<p class="error" id="dialog-error" role="alert"></p></div>'; content.scrollTop = 0; enhanceSitePickers(content); document.dispatchEvent(new Event('ta:dialog-change')); $('#dialog-title').focus({ preventScroll: true }); }
-// The long establishment list is searchable without opening a native OS menu.
-export function enhanceSitePickers(root){
- for(const native of root.querySelectorAll('select[name="center"],#route-site')){
-  if(native.options.length<8||native.dataset.enhanced)return;
-  native.dataset.enhanced='1';
-  const label=native.closest('label'),title=label?.firstChild?.textContent?.trim()||'Establecimiento';
-  const wrapper=document.createElement('div');wrapper.className='site-picker';
-  const trigger=document.createElement('button');trigger.type='button';trigger.className='site-picker-toggle';trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-label',title);trigger.innerHTML='<span></span><span aria-hidden="true">⌄</span>';
-  const panel=document.createElement('div');panel.className='site-picker-panel';panel.hidden=true;
-  const search=document.createElement('input');search.type='search';search.placeholder='Buscar establecimiento';search.setAttribute('aria-label','Buscar establecimiento');search.autocomplete='off';
-  const choices=document.createElement('div');choices.className='site-picker-options';choices.setAttribute('role','listbox');choices.setAttribute('aria-label',title);
-  panel.append(search,choices);wrapper.append(trigger,panel);
-  if(label){const field=document.createElement('div');field.className='site-picker-field';const text=document.createElement('label');text.textContent=title;const id='site-picker-'+(native.name||native.id);trigger.id=id;text.htmlFor=id;label.replaceWith(field);field.append(text,native,wrapper);}else native.after(wrapper);
-  native.hidden=true;
-  const normalize=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const sync=()=>{trigger.firstElementChild.textContent=native.selectedOptions[0]?.text||'Elige una sede';};
-  const toggle=open=>{panel.hidden=!open;trigger.setAttribute('aria-expanded',String(open));if(open){search.value='';render();search.focus();}};
-  function render(){const q=normalize(search.value.trim());choices.replaceChildren();for(const option of native.options){if(!normalize(option.text).includes(q))continue;const b=document.createElement('button');b.type='button';b.className='site-picker-option';b.setAttribute('role','option');b.setAttribute('aria-selected',String(option.value===native.value));b.textContent=option.text;b.onclick=()=>{native.value=option.value;sync();toggle(false);trigger.focus();native.dispatchEvent(new Event('change',{bubbles:true}));};choices.append(b);}if(!choices.children.length){const p=document.createElement('p');p.textContent='No encontramos una sede.';choices.append(p);}}
-  trigger.onclick=()=>toggle(panel.hidden);
-  search.addEventListener('input',e=>{e.stopPropagation();render();});
-  wrapper.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();e.stopPropagation();toggle(false);trigger.focus();}else if(['ArrowDown','ArrowUp'].includes(e.key)&&!panel.hidden){e.preventDefault();const opts=[...choices.querySelectorAll('button')],i=opts.indexOf(document.activeElement);(opts[i+(e.key==='ArrowDown'?1:-1)]||search).focus();}});
-  wrapper.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrapper.contains(e.relatedTarget))toggle(false);});
-  native.addEventListener('change',sync);native.addEventListener('invalid',()=>trigger.focus());sync();
-  native.refreshPicker=sync;
- }
-}
+} guard = opts.guard || null; activeHandlers = handlers; content.innerHTML = '<div class="panel-page">' + (opts.above || '') + '<h2 id="dialog-title" tabindex="-1">' + esc(title) + '</h2>' + html + '<p class="error" id="dialog-error" role="alert"></p></div>'; content.scrollTop = 0; enhanceControls(content); fillIcons(content); document.dispatchEvent(new Event('ta:dialog-change')); $('#dialog-title').focus({ preventScroll: true }); }
 export function error(msg) { const target = $('#dialog-error'); target.textContent = msg; target.scrollIntoView({ block: 'nearest' }); }
 export function failure(e) { if (e?.name === 'ConstraintError')
     return 'El dato ya está registrado o el horario acaba de ocuparse. Elige otra opción.'; return 'El servicio local está temporalmente no disponible. Revisa si el navegador permite guardar datos y vuelve a intentarlo.'; }
@@ -66,6 +42,8 @@ async function handle(kind, e) { const el = e.target.closest('[data-do]'); const
     if (e.target.dataset.busy)
         return;
     e.target.dataset.busy = 'true';
+    e.target.setAttribute('aria-busy','true');
+    for(const button of e.target.querySelectorAll('button[type=submit],button:not([type])')){if(!button.disabled){button.dataset.busyDisabled='1';button.disabled=true;}}
 } try {
     if (kind === 'click' && el)
         await h[el.dataset.do]?.(el, e);
@@ -76,14 +54,13 @@ catch (err) {
     error(failure(err));
 }
 finally {
-    if (kind === 'submit')
-        delete e.target.dataset.busy;
+    if (kind === 'submit'){delete e.target.dataset.busy;e.target.removeAttribute('aria-busy');for(const button of e.target.querySelectorAll('[data-busy-disabled]')){button.disabled=false;delete button.dataset.busyDisabled;}}
 } }
 for (const event of ['submit', 'click', 'change', 'input'])
     content.addEventListener(event, e => handle(event, e));
 export function locate() { return new Promise((resolve, reject) => { if (!navigator.geolocation) {
     reject(new Error('unavailable'));
     return;
-} navigator.geolocation.getCurrentPosition(p => resolve([p.coords.latitude, p.coords.longitude]), reject, { timeout: 8000, maximumAge: 120000 }); }); }
+} navigator.geolocation.getCurrentPosition(p => resolve([p.coords.latitude, p.coords.longitude]), reject, { enableHighAccuracy:false, timeout: 15000, maximumAge: 120000 }); }); }
 export const formData = f => Object.fromEntries(new FormData(f));
 export function statusTag(status) { return '<span class="status ' + ({ Confirmada: 'ok', Pendiente: 'pending', Cancelada: 'cancel' }[status] || '') + '">' + esc(status) + '</span>'; }
