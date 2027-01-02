@@ -1,8 +1,8 @@
 import { facilities } from './facilities.js';
-import { routeMarkup, bindRoute } from './maps.js?v=20261229-2';
+import { routeMarkup, bindRoute } from './maps.js?v=20270102-1';
 import { mapsDirections, photoMarkup, locationMarkup } from './site-media.js';
 import { insuranceOptions, coverageGuide, compatibleFacilities } from './coverage.js';
-import { $, btn, esc, field, select, view, formData, state, locate } from './ui.js?v=20261229-2';
+import { $, btn, esc, field, select, view, formData, state, locate } from './ui.js?v=20270102-1';
 
 export const findSite = id => facilities.find(c => c.id === id);
 export const external = (url, label, style = 'text-btn') => '<a class="' + style + '" target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">' + esc(label) + '</a>';
@@ -35,7 +35,7 @@ export function guide(kind, initial = {}, save) {
         '<label>Servicio<select name="service"></select></label>'+
         select('mode','Cobertura o forma de pago',insuranceOptions,initial.mode,'Elige una opción')+
         '</div><div id="guide-info" class="stack" aria-live="polite"></div></form>',{
-            change:e=>refresh(e.target.name==='center'),
+            change:e=>{if(!e.target.name)return;const rebuild=fields.center.value!==lastCenter;clearTimeout(timer);$('#guide-info').setAttribute('aria-busy','true');$('#guide-info').innerHTML='<div class="account-loading"><span class="busy-spinner"></span> Actualizando requisitos…</div>';timer=setTimeout(()=>{if(form.isConnected){refresh(rebuild);$('#guide-info').removeAttribute('aria-busy');}},240);},
             speak(){
                 speechSynthesis.cancel();
                 const voice=new SpeechSynthesisUtterance($('#plan').innerText);
@@ -45,13 +45,13 @@ export function guide(kind, initial = {}, save) {
             save:()=>save(formData(form)),
             alternative:el=>{const f=formData(form);fields.center.value=el.dataset.center;fields.center.refreshPicker?.();fields.mode.value=f.mode;fields.mode.refreshPicker?.();refresh(true);}
         });
-    const form=$('#dialog form'), fields=form.elements;
+    let timer,lastCenter;const form=$('#dialog form'), fields=form.elements;
     form.onsubmit=e=>e.preventDefault();
     fields.center.required=book;
     function refresh(rebuild){
         window.speechSynthesis?.cancel();
         const site=findSite(fields.center.value);
-        if(rebuild){
+        if(rebuild){lastCenter=fields.center.value;
             const value=fields.service.value || initial.service;
             if(site?.modes.length===1 && !fields.mode.value) fields.mode.value=site.modes[0];
             fields.service.innerHTML='<option value="">Elige un servicio</option>'+(site?.services||[]).map(s=>'<option '+(s===value || site.services.length===1?'selected':'')+'>'+esc(s)+'</option>').join('');
@@ -84,7 +84,7 @@ export function guide(kind, initial = {}, save) {
                 if(mismatch){const alternatives=compatibleFacilities(facilities,f.mode,f.service);html+='<section class="stack"><h4>Otras sedes con '+esc(f.mode)+' documentado</h4>'+ (alternatives.slice(0,6).map(c=>'<button type="button" class="btn outline" data-do="alternative" data-center="'+esc(c.id)+'">'+esc(c.name)+' · '+esc(c.district)+'</button>').join('')||'<p>No hay sedes compatibles documentadas para este servicio. '+external(g.url,'Consultar fuente del seguro')+'</p>')+'</section>';}
                 html+=routeMarkup(site);
                 html+='<div class="actions">'+external(channel?.[1] || site.bookingUrl || site.source,'Ver canal oficial','btn primary')+
-                    (f.mode && f.mode!=='No lo sé' && !mismatch && f.service && save?btn('Ya tengo cita · guardar visita','save'):'')+'</div>'+
+                    (f.mode && f.mode!=='No lo sé' && !mismatch && f.service && save?btn('Guardar visita','save'):'')+'</div>'+
                     '<details><summary>Ficha completa y fuentes de la sede</summary>'+siteDetails(site)+'</details>';
             }
         }

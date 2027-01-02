@@ -1,14 +1,9 @@
-# Decisiones UX
+# Decisiones de interfaz
 
-| Principio | Aplicación |
-|---|---|
-| Hick, Pareto | Accesos rápidos y filtros principales; las opciones secundarias no invaden el buscador. |
-| Jakob | Controles familiares, mapa y lista, formularios reconocibles. |
-| Fitts | Objetivos táctiles amplios, foco visible y botones visibles. |
-| Miller, Tesler | Información agrupada por sede, cobertura y trámite; requisitos y ruta en el mismo flujo. |
-| Proximidad, similitud y región común | Tarjetas coherentes, controles de mapa y categorías Bento. |
-| Peak-End y Zeigarnik | Confirmación y recuperación de visitas guardadas. |
-| Doherty | Sugerencias locales, debounce, skeleton y estados de carga/error. |
-| Accesibilidad | Reducción de movimiento, escala tipográfica, foco y temas; WCAG 2.2 AA es objetivo de validación, no certificación. |
+El diseño se enfocó en personas que necesitan información rápida y comprensible para organizar una atención de salud. Elegimos guinda como color principal y tonos suaves para separar la información sin perder contraste.
 
-La app móvil y Alim serán una fase posterior. No se añade una función simulada sin marcarla como tal.
+La pantalla de inicio reúne el buscador y las acciones frecuentes. El directorio permite explorar por filtros, leer las fichas y comparar hasta tres sedes. Los formularios conservan la selección y actualizan los requisitos según la cobertura y el servicio.
+
+Mi cuenta centraliza el perfil, la cobertura, el acompañante, los recordatorios y las preferencias. Las opiniones de la comunidad son públicas; los reportes dirigidos al equipo se mantienen separados del muro.
+
+La interfaz se adapta al ancho disponible, admite modo claro y oscuro, ampliación de texto y reducción de movimiento. Los mensajes de confirmación identifican qué operación se ha completado, sin confundir un recordatorio guardado con una cita confirmada por la sede.

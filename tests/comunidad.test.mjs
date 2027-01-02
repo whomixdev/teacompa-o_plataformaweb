@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const read=p=>readFile(new URL('../'+p,import.meta.url),'utf8');
+test('La comunidad separa las opiniones de ejemplo de las publicadas',async()=>{const s=await read('public/js/feedback.js');const h=await read('public/index.html');assert.equal((s.match(/^ \['(?:Fácil|Regular|Difícil)',/gm)||[]).length,17);assert.match(h,/No son testimonios de usuarios reales/);assert.match(s,/await listFeedback\(\)/);assert.match(s,/await Promise\.all\(\[createFeedback/);assert.match(s,/if\(state.user\)/);});
+test('La política de opiniones no permite suplantar al autor ni publicar sin sesión',async()=>{const s=await read('database/community-feedback.sql');assert.match(s,/enable row level security/);assert.match(s,/grant insert\(display_name,ease,body\).*to authenticated/);assert.match(s,/auth.uid\(\) = author_id/);assert.match(s,/grant select\(id,display_name,ease,body,created_at\)/);});
+test('La cuenta, el inicio y los controles mantienen los recorridos de la web',async()=>{const a=await read('public/js/account.js'),m=await read('public/js/main.js'),v=await read('public/js/visits.js'),c=await read('public/interfaz.css');assert.match(a,/account-dashboard/);assert.match(a,/Continuar con Google/);assert.doesNotMatch(a,/Cuentas para probar la plataforma|Modo local: prueba/);assert.match(m,/feedback-login/);assert.match(v,/select\('bookingStatus'/);assert.match(c,/site-picker\[data-above=true\]/);});

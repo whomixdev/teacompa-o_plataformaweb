@@ -1,3 +1,2 @@
-// Solo URL pública y clave publishable/anon; nunca service_role ni secretos.
-// Configurar después de aplicar database/schema.sql y autorizar los redirects en Supabase.
-export const cloudConfig = {url:'', key:''};
+// Clave publicable: la autorización se aplica mediante las políticas de Supabase.
+export const cloudConfig = {url:'https://lskjznmmkvhxezhvlokq.supabase.co',key:'sb_publishable_xse6gaxcnG-crChYeGfeOg_oPd6XJEe'};
