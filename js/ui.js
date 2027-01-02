@@ -1,5 +1,5 @@
-import { icon, fillIcons } from './icons.js?v=20270102-1';
-import { enhanceControls } from './controls.js?v=20270102-1';
+import { icon, fillIcons } from './icons.js?v=20270102-2';
+import { enhanceControls } from './controls.js?v=20270102-2';
 export { enhanceControls };
 import { getCenter, requirements, route, distance } from './data.js';
 export const $ = s => document.querySelector(s);

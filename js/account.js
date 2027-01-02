@@ -1,10 +1,10 @@
-import {cloudEnabled,currentProfile,registerCloud,loginCloud,googleCloud,logoutCloud,resetCloud,newPasswordCloud,updateCloudDetails} from './cloud.js?v=20270102-1';
-import * as db from './storage.js?v=20270102-1';
+import {cloudEnabled,currentProfile,registerCloud,loginCloud,googleCloud,logoutCloud,resetCloud,newPasswordCloud,updateCloudDetails} from './cloud.js?v=20270102-2';
+import * as db from './storage.js?v=20270102-2';
 import { demo, centers } from './data.js';
 import { facilities } from './facilities.js';
 import { insuranceOptions, essaludPlans } from './coverage.js';
-import { $, view, btn, field, formData, select, error, state, fact, esc, enhanceControls } from './ui.js?v=20270102-1';
-import {icon} from './icons.js?v=20270102-1';
+import { $, view, btn, field, formData, select, error, state, fact, esc, enhanceControls } from './ui.js?v=20270102-2';
+import {icon} from './icons.js?v=20270102-2';
 
 export async function initSession() {
     if(cloudEnabled){state.user=await currentProfile();if(new URLSearchParams(location.search).get('recover')==='1'&&state.user){view('Cambiar contraseña','<form class="stack">'+field('password','Nueva contraseña','','type="password" minlength="12" autocomplete="new-password" required')+'<button class="btn primary">Guardar contraseña</button></form>',{submit:async e=>{await newPasswordCloud(formData(e.target).password);location.replace(location.pathname);}});}}else{const key=db.session.get();state.user=key?await db.profile(key):null;}
@@ -25,7 +25,7 @@ function login(target) {
     const notice='Tu espacio personal para organizar tus visitas y las de tu familia.';
     view('Iniciar sesión','<div class="login-intro">'+icon('medal',24)+'<span>'+notice+'</span></div><form class="stack">'+field('email','Correo electrónico','','type="email" required autocomplete="username" placeholder="nombre@correo.com"')+field('password','Contraseña','','type="password" required autocomplete="current-password" placeholder="Tu contraseña"')+'<button class="text-btn" type="button" data-do="reset">¿Olvidaste tu contraseña?</button><button type="submit" class="btn primary">Iniciar sesión</button></form><div class="auth-separator"><span>o continúa con</span></div><div class="auth-actions"><button type="button" class="btn outline google-button" data-do="google"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.1v5h6.6c3.9-3.6 6.1-8.8 6.1-14.8z"/><path fill="#34A853" d="M24 44c5.5 0 10.2-1.8 13.5-4.7l-6.6-5a12.6 12.6 0 0 1-18.8-6.6H5.3v5.2A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.1 27.7a12 12 0 0 1 0-7.4v-5.2H5.3a20 20 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3l5.9-5.9A20 20 0 0 0 5.3 15.1l6.8 5.2A12.6 12.6 0 0 1 24 12z"/></svg> Continuar con Google</button>'+btn('Crear una cuenta gratuita','register')+'</div>',{
         register:()=>registration(target),
-        google:async()=>{sessionStorage.setItem('te-acompano:volver',JSON.stringify(target));try{await googleCloud();}catch(e){sessionStorage.removeItem('te-acompano:volver');error('No se pudo conectar con Google. Intenta con tu correo o vuelve más tarde.');}}, reset:async()=>{const email=$('#dialog [name=email]');if(!email.value||!email.checkValidity())return error('Escribe tu correo electrónico.');await resetCloud(email.value);view('Recuperar contraseña','<p>Si existe una cuenta, recibirás un enlace para recuperar tu contraseña.</p>');},
+        google:async()=>{sessionStorage.setItem('te-acompano:volver',JSON.stringify(target));try{await googleCloud();}catch(e){sessionStorage.removeItem('te-acompano:volver');error(e?.message==='Google aún no está habilitado'?'El acceso con Google todavía requiere activación. Puedes iniciar sesión con tu correo.':'No se pudo conectar con Google. Intenta con tu correo o vuelve más tarde.');}}, reset:async()=>{const email=$('#dialog [name=email]');if(!email.value||!email.checkValidity())return error('Escribe tu correo electrónico.');await resetCloud(email.value);view('Recuperar contraseña','<p>Si existe una cuenta, recibirás un enlace para recuperar tu contraseña.</p>');},
         async submit(e){const f=formData(e.target),p=cloudEnabled?await loginCloud(f.email,f.password):await db.signIn(f.email,f.password);if(!p)return error('Revisa el correo y la contraseña.');enter(p,target);}
 
     });

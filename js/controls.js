@@ -1,5 +1,5 @@
-import {icon} from './icons.js?v=20270102-1';
-import {normalizeText,dateLabel} from './ux-model.js?v=20270102-1';
+import {icon} from './icons.js?v=20270102-2';
+import {normalizeText,dateLabel} from './ux-model.js?v=20270102-2';
 let seq=0;
 const active=new Set();
 function closeOthers(except){for(const item of active)if(item!==except){item.close();active.delete(item);}}

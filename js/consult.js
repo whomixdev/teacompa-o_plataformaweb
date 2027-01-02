@@ -1,7 +1,7 @@
-import { access } from './account.js?v=20270102-1';
-import * as db from './storage.js?v=20270102-1';
+import { access } from './account.js?v=20270102-2';
+import * as db from './storage.js?v=20270102-2';
 import { getCenter, demo, future, showSlot, schedule, calendarText } from './data.js';
-import { view, btn, field, formData, error, state, fact, esc, statusTag, reqList, directions, select, close } from './ui.js?v=20270102-1';
+import { view, btn, field, formData, error, state, fact, esc, statusTag, reqList, directions, select, close } from './ui.js?v=20270102-2';
 const verificationCode = '246810';
 export function consultation(dni = '') { return access((p, quick = false) => quick && p.emailKey === demo.email.toLowerCase() ? list(demo.dni, true) : verify(dni || p.dni)); }
 function verify(initial) { const p = state.user; view('Consultar mi cita', '<p class="sub">Hola, ' + esc(p.name.split(' ')[0]) + '. Escribe el DNI del paciente cuya cita gestionaste con este perfil.</p><form class="stack">' + field('dni', 'DNI del paciente', initial, 'required inputmode="numeric" pattern="[0-9]{8}" maxlength="8" title="Escribe los ocho dígitos"') + '<button class="btn primary">Continuar</button></form><p class="demo-note">Perfil de Juan Carlos · DNI de prueba 00000000.</p>', { submit: e => code(formData(e.target).dni) }); }

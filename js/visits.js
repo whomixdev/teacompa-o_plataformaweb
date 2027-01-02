@@ -1,11 +1,11 @@
-import {cloudEnabled} from './cloud.js?v=20270102-1';
+import {cloudEnabled} from './cloud.js?v=20270102-2';
 import { plan } from './plan.js';
-import { $, btn, field, select, view, formData, fact, esc, state, error } from './ui.js?v=20270102-1';
-import { access } from './account.js?v=20270102-1';
-import { appointments, saveVisit, updateChecklist, updateVisit } from './storage.js?v=20270102-1';
-import { findSite, mapsUrl, routing } from './guide.js?v=20270102-1';
+import { $, btn, field, select, view, formData, fact, esc, state, error } from './ui.js?v=20270102-2';
+import { access } from './account.js?v=20270102-2';
+import { appointments, saveVisit, updateChecklist, updateVisit } from './storage.js?v=20270102-2';
+import { findSite, mapsUrl, routing } from './guide.js?v=20270102-2';
 import { showSlot } from './data.js';
-import {icon} from './icons.js?v=20270102-1';
+import {icon} from './icons.js?v=20270102-2';
 const visitNumber=a=>'TA-'+a.id.replace(/^TA-/,'').slice(0,8).toUpperCase();
 import { consultation as legacy } from './consult.js';
 const tasks=['Revisé los requisitos de la sede','Preparé los documentos que me indicaron','Coordiné la ruta y el acompañamiento'];

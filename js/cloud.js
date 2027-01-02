@@ -1,4 +1,4 @@
-import {cloudConfig} from './cloud-config.js?v=20270102-1';
+import {cloudConfig} from './cloud-config.js?v=20270102-2';
 export const cloudEnabled=Boolean(cloudConfig.url&&cloudConfig.key);
 let clientPromise;
 async function client(){
