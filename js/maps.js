@@ -1,8 +1,8 @@
 import {mapConfig} from './map-config.js';
 import {siteLocation,siteCoordinates,mapsDirections,photoMarkup,locationMarkup} from './site-media.js';
-import {esc,locate} from './ui.js?v=20261229-2';
-import {icon} from './icons.js?v=20261229-2';
-import {siteTypeIcon} from './ux-model.js?v=20261229-2';
+import {esc,locate} from './ui.js?v=20270102-1';
+import {icon} from './icons.js?v=20270102-1';
+import {siteTypeIcon} from './ux-model.js?v=20270102-1';
 const districts={'San Juan de Miraflores':[-76.971,-12.158],'Santiago de Surco':[-77.006,-12.146],'Surquillo':[-77.018,-12.116],'Villa El Salvador':[-76.938,-12.214],'Villa María del Triunfo':[-76.945,-12.161],'Chorrillos':[-77.018,-12.174],'Barranco':[-77.022,-12.148],'Lurín':[-76.871,-12.276],'Pachacámac':[-76.859,-12.231]};
 const maps=new Map(); let loading;
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -1,5 +1,5 @@
-import {icon} from './icons.js?v=20261229-2';
-import {normalizeText,dateLabel} from './ux-model.js?v=20261229-2';
+import {icon} from './icons.js?v=20270102-1';
+import {normalizeText,dateLabel} from './ux-model.js?v=20270102-1';
 let seq=0;
 const active=new Set();
 function closeOthers(except){for(const item of active)if(item!==except){item.close();active.delete(item);}}
@@ -18,13 +18,14 @@ function base(native,type){
  native.hidden=true;
  let init=()=>{};
  const item={wrapper,close:()=>toggle(false)};
- function toggle(open){if(open&&native.disabled)return;panel.hidden=!open;trigger.setAttribute('aria-expanded',String(open));if(open){closeOthers(item);active.add(item);init();}else active.delete(item);}
+ function place(){if(type!=='select'||panel.hidden)return;const bounds=trigger.getBoundingClientRect(),scroller=wrapper.closest('#dialog-content,.showcase-dialog .expo');const sr=scroller?.getBoundingClientRect();const below=Math.min(innerHeight,sr?.bottom??innerHeight)-bounds.bottom-12,above=bounds.top-Math.max(0,sr?.top??0)-12;wrapper.dataset.above=String(below<185&&above>below);const available=Math.max(below,wrapper.dataset.above==='true'?above:0);panel.style.setProperty('--picker-list-height',Math.max(75,Math.min(170,available-(panel.querySelector('input')?.hidden?22:70)))+'px');}
+ function toggle(open){if(open&&native.disabled)return;panel.hidden=!open;wrapper.dataset.open=String(open);trigger.setAttribute('aria-expanded',String(open));if(open){closeOthers(item);active.add(item);if(type==='select'){const r=trigger.getBoundingClientRect(),sc=wrapper.closest('#dialog-content,.showcase-dialog .expo'),sr=sc?.getBoundingClientRect();if(sc&&Math.max(Math.min(innerHeight,sr.bottom)-r.bottom,r.top-sr.top)<160)trigger.scrollIntoView({block:'center',behavior:'instant'});}place();init();place();}else active.delete(item);}
  trigger.onclick=()=>toggle(panel.hidden);
  wrapper.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();e.stopPropagation();toggle(false);trigger.focus();}});
  wrapper.addEventListener('focusout',e=>{if(e.relatedTarget&&!wrapper.contains(e.relatedTarget))toggle(false);});
  native.addEventListener('invalid',e=>{e.preventDefault();trigger.focus();value.textContent=type==='date'?'Elige una fecha':native.selectedOptions?.[0]?.text||'Selecciona una opción';trigger.setAttribute('aria-invalid','true');});
  const set=(v)=>{native.value=v;trigger.removeAttribute('aria-invalid');toggle(false);trigger.focus();native.dispatchEvent(new Event('input',{bubbles:true}));native.dispatchEvent(new Event('change',{bubbles:true}));};
- return {native,wrapper,panel,trigger,value,set,toggle,setInit:fn=>init=fn};
+ return {native,wrapper,panel,trigger,value,set,toggle,place,setInit:fn=>init=fn};
 }
 function selectPicker(native){
  const c=base(native,'select');if(!c)return;
@@ -34,8 +35,8 @@ function selectPicker(native){
  function sync(){value.textContent=native.selectedOptions[0]?.text||'Seleccionar';trigger.disabled=native.disabled;trigger.setAttribute('aria-label',(trigger.dataset.label||trigger.getAttribute('aria-label').split(':')[0])+': '+value.textContent);if(!panel.hidden)render();}
  trigger.dataset.label=trigger.getAttribute('aria-label');
  function render(){const q=normalizeText(search.value);choices.replaceChildren();for(const option of native.options){if(option.disabled||!normalizeText(option.text).includes(q))continue;const b=document.createElement('button');b.type='button';b.className='site-picker-option';b.setAttribute('role','option');b.setAttribute('aria-selected',String(option.value===native.value));const t=document.createElement('span');t.textContent=option.text;b.append(t);if(option.value===native.value)b.insertAdjacentHTML('beforeend',icon('tick',16));b.onclick=()=>set(option.value);choices.append(b);}if(!choices.children.length){const p=document.createElement('p');p.className='micro';p.textContent='Sin coincidencias.';choices.append(p);}}
- c.setInit(()=>{search.hidden=native.options.length<8;search.value='';render();(search.hidden?choices.querySelector('[aria-selected=true]')||choices.querySelector('button')||trigger:search).focus();});
- search.addEventListener('input',e=>{e.stopPropagation();render();});
+ c.setInit(()=>{search.hidden=native.options.length<8;search.value='';render();(search.hidden?choices.querySelector('[aria-selected=true]')||choices.querySelector('button')||trigger:search).focus({preventScroll:true});});
+ search.addEventListener('input',e=>{e.stopPropagation();render();c.place();});
  c.wrapper.addEventListener('keydown',e=>{if(!panel.hidden&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)&&!(e.target===search&&['Home','End'].includes(e.key))){const opts=[...choices.querySelectorAll('button')];if(!opts.length)return;e.preventDefault();let i=opts.indexOf(document.activeElement);if(e.key==='Home')i=0;else if(e.key==='End')i=opts.length-1;else i=Math.max(0,Math.min(opts.length-1,i+(e.key==='ArrowDown'?1:-1)));opts[i].focus();}});
  native.addEventListener('change',sync);native.refreshPicker=sync;
  // Only observe this select's options/disabled flag, not the document.

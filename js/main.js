@@ -1,19 +1,21 @@
-import { fillIcons, icon } from './icons.js?v=20261229-2';
+import { fillIcons, icon } from './icons.js?v=20270102-1';
 import { facilities } from './facilities.js';
 import { insuranceOptions,coverageGuide } from './coverage.js';
 import { norm, distance } from './data.js';
-import { initSession, account } from './account.js?v=20261229-2';
-import { guide, routing, findSite, external, verification } from './guide.js?v=20261229-2';
-import { visits, saveAppointment } from './visits.js?v=20261229-2';
-import { report } from './report.js';
-import { $, opt, esc, view, state, enhanceControls, locate } from './ui.js?v=20261229-2';
-import { normalizeText, queryMatches, siteTypeIcon } from './ux-model.js?v=20261229-2';
-import { showDirectoryMap, releaseMap, focusDirectorySite } from './maps.js?v=20261229-2';
+import { initSession, account, access } from './account.js?v=20270102-1';
+import { guide, routing, findSite, external, verification } from './guide.js?v=20270102-1';
+import { visits, saveAppointment } from './visits.js?v=20270102-1';
+import { report } from './report.js?v=20270102-1';
+import { initFeedback, showFeedbackForm, scrollToFeedback } from './feedback.js?v=20270102-1';
+import { $, opt, esc, view, state, enhanceControls, locate } from './ui.js?v=20270102-1';
+import { normalizeText, queryMatches, siteTypeIcon } from './ux-model.js?v=20270102-1';
+import { showDirectoryMap, releaseMap, focusDirectorySite } from './maps.js?v=20270102-1';
 import { photoMarkup, locationMarkup, bindPhotoFallback, siteCoordinates } from './site-media.js';
 
 fillIcons();
 bindPhotoFallback(document.body);
-const ready=initSession().then(()=>true,()=>false);
+const ready=initSession().then(()=>{showFeedbackForm();return true;},()=>false);
+initFeedback();
 const directory=$('#directory'), section=$('#centros'), query=$('#center-q'), home=$('#hero-q'), suggestions=$('#suggestions');
 const filters={district:$('#filter-district'),type:$('#filter-type'),services:$('#filter-service'),modes:$('#filter-mode')};
 const labels={district:'Todos los distritos',type:'Todos los tipos',services:'Todos los servicios',modes:'Todas las coberturas'};
@@ -25,7 +27,7 @@ query.value=typeof saved?.query==='string'?saved.query:'';
 for(const [k,el] of Object.entries(filters)) {
     const values=(k==='modes'?insuranceOptions.filter(m=>m!=='No lo sé'):[...new Set(facilities.flatMap(c=>c[k]))]).sort((a,b)=>a.localeCompare(b,'es'));
     el.innerHTML=opt(values,saved?.[k],labels[k]);
-    el.addEventListener('change',()=>renderDirectory());
+    el.addEventListener('change',()=>scheduleDirectory());
 }
 enhanceControls(document.querySelector('.filters'));
 const reading=$('#reading'), slider=$('#font-size'), theme=$('#theme'), preferences=$('#reading-options');
@@ -63,7 +65,7 @@ const searchable=new Map(facilities.map(c=>[c.id,normalizeText([c.name,c.distric
 const favoritesKey='ta:favorite-sites';let favorites=new Set();try{favorites=new Set(JSON.parse(localStorage.getItem(favoritesKey)||'[]').filter(findSite));}catch{}
 const chips=$('#insurance-chips');
 chips.innerHTML=['',...insuranceOptions.filter(m=>m!=='No lo sé')].map(m=>'<button type="button" data-mode="'+esc(m)+'" aria-pressed="false">'+esc(m||'Todas las coberturas')+'</button>').join('');
-chips.onclick=e=>{const b=e.target.closest('[data-mode]');if(b){filters.modes.value=b.dataset.mode;renderDirectory();}};
+chips.onclick=e=>{const b=e.target.closest('[data-mode]');if(b){filters.modes.value=b.dataset.mode;scheduleDirectory();}};
 function switchMode(toMap){mapMode=toMap;$('#map-mode').setAttribute('aria-pressed',String(toMap));$('#list-mode').setAttribute('aria-pressed',String(!toMap));$('#directory-map').hidden=!toMap;directory.hidden=toMap;if(!toMap){releaseMap($('#map-canvas'));lastMap=null;}renderDirectory();}
 $('#map-mode').onclick=()=>switchMode(true);$('#list-mode').onclick=()=>switchMode(false);
 const matches=(c,value)=>queryMatches(searchable.get(c.id),value) &&
@@ -115,10 +117,10 @@ function renderDirectory(force=false) {
 $('#load-more').onclick=()=>{const hits=facilities.filter(c=>matches(c,query.value));const before=limit;limit+=8;directory.insertAdjacentHTML('beforeend',hits.slice(before,limit).map(c=>card(c,false)).join(''));renderDirectory();};
 function hideSuggestions(){suggestions.replaceChildren();suggestions.hidden=true;home.setAttribute('aria-expanded','false');}
 function openDirectory(scroll=true) {
-    section.hidden=false;renderDirectory();markSection('#centros');
+    section.hidden=false;scheduleDirectory();markSection('#centros');
     if(scroll) {section.scrollIntoView({block:'start'});section.focus({preventScroll:true});}
 }
-function reset() {query.value='';Object.values(filters).forEach(x=>x.value='');home.value='';homeInput();renderDirectory();}
+function reset() {query.value='';Object.values(filters).forEach(x=>x.value='');home.value='';homeInput();scheduleDirectory();}
 function search(value) {
     Object.values(filters).forEach(x=>x.value="");
     hideSuggestions();rememberSearch(value);home.value=value;query.value=value;$('#hero-search button').disabled=false;
@@ -148,7 +150,7 @@ $('#hero-search').onkeydown=e=>{
     e.preventDefault();const next=buttons.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1);
     (buttons[next] || home).focus();
 };
-let filterTimer;query.addEventListener('input',()=>{clearTimeout(filterTimer);filterTimer=setTimeout(renderDirectory,90);});$('#clear').onclick=reset;
+let filterTimer;function scheduleDirectory(){clearTimeout(filterTimer);$('#count').textContent='Buscando establecimientos…';directory.setAttribute('aria-busy','true');filterTimer=setTimeout(()=>{renderDirectory();directory.removeAttribute('aria-busy');},250);}query.addEventListener('input',scheduleDirectory);$('#clear').onclick=reset;
 async function nearby(){
  let origin=null;
  view('Encuentra atención cerca de ti','<p class="sub">Usa tu ubicación para ordenar las sedes documentadas por distancia en línea recta. También puedes elegir el destino manualmente.</p><div class="stack"><button type="button" class="btn primary" data-do="nearest">'+icon('near',20)+' Usar mi ubicación</button><p class="micro" id="nearby-status" role="status"></p><div id="nearby-list" class="stack"></div><label>Elegir establecimiento<select id="route-site">'+opt(facilities.map(c=>[c.id,c.name]),'','Elige una sede')+'</select></label><button id="choose-route" class="btn outline" data-do="next" disabled>Preparar ruta</button></div>',{
@@ -164,7 +166,7 @@ menu.onclick=()=>toggle(!nav.classList.contains('open'));
 matchMedia('(max-width:1160px)').addEventListener('change',()=>toggle(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus();}});
 nav.addEventListener('focusout',e=>{if(e.relatedTarget && !nav.contains(e.relatedTarget) && e.relatedTarget!==menu)toggle(false);});
-const local=async fn=>await ready?fn():view('Almacenamiento local inaccesible','<p>Permite que este navegador guarde datos del sitio para usar tu cuenta. El directorio y las guías siguen disponibles.</p>');
+const local=async fn=>{try{if(await ready)return await fn();throw Error();}catch{view('Conexión no disponible','<p>No pudimos acceder a tu cuenta. Revisa tu conexión y vuelve a cargar la página. El directorio y las guías siguen disponibles.</p>');}};
 document.addEventListener('click',async e=>{
     const el=e.target.closest('[data-action],a[href^="#"]');
     if(!e.target.closest('#hero-search')) hideSuggestions();
@@ -187,6 +189,7 @@ document.addEventListener('click',async e=>{
         case 'favorite': {if(!c)return;const active=!favorites.has(c.id);active?favorites.add(c.id):favorites.delete(c.id);putPref(favoritesKey,JSON.stringify([...favorites]));el.setAttribute('aria-pressed',String(active));el.setAttribute('aria-label',active?'Quitar de favoritos':'Guardar favorito');$('#announcement').textContent=active?'Sede guardada en favoritos.':'Sede quitada de favoritos.';return;}
         case 'favorites':return view('Mis establecimientos favoritos','<p class="sub">Favoritos conservados en este navegador.</p><div class="stack">'+([...favorites].map(id=>{const site=findSite(id);return site?'<button type="button" class="list-button" data-action="route" data-center="'+esc(id)+'"><span><strong>'+esc(site.name)+'</strong><small>'+esc(site.district)+'</small></span>'+icon('arrow',20)+'</button>':'';}).join('')||'<p class="empty">Pulsa la estrella en cualquier sede del directorio.</p>')+'</div>');
         case 'account': return local(()=>account(visits));
+        case 'feedback-login': return local(()=>access(scrollToFeedback,{action:'feedback'}));
         case 'consult': return local(visits);
         case 'requirements': return guide('requirements',f,save);
         case 'book': return guide('book',f,save);
@@ -194,7 +197,7 @@ document.addEventListener('click',async e=>{
         case 'route': return routing(c);
         case 'locate': return nearby();
         case 'report': return report();
-        case 'privacy': return view('Privacidad y datos','<p>El directorio es de consulta libre. En modo local, los perfiles y las visitas se guardan únicamente en este navegador; utiliza datos ficticios en pruebas. Cuando la sincronización está configurada, se guardan en tu cuenta. La ubicación se solicita solo cuando la eliges y la navegación externa usa su propia política de privacidad. No incluyas datos clínicos ni documentos en los reportes.</p>');
+        case 'privacy': return view('Privacidad y datos','<p>El directorio es de consulta libre. Tu perfil y recordatorios se guardan en Supabase con acceso limitado a tu cuenta. Los comentarios públicos muestran tu alias y tu opinión, no tu correo. La ubicación se solicita solo cuando la eliges. No incluyas datos clínicos ni documentos en comentarios o reportes.</p>');
         case 'reset': return reset();
     }
 });
@@ -218,5 +221,6 @@ ready.then(ok=>{
     let next;try{next=JSON.parse(raw);}catch{return;}if(!next)return;
     if(next.action==='save' && findSite(next.selection?.center)) saveAppointment(next.selection);
     else if(next.action==='account') account(visits);
+    else if(next.action==='feedback') scrollToFeedback();
     else visits();
 });

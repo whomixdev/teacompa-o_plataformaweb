@@ -1,5 +1,5 @@
-import { icon, fillIcons } from './icons.js?v=20261229-2';
-import { enhanceControls } from './controls.js?v=20261229-2';
+import { icon, fillIcons } from './icons.js?v=20270102-1';
+import { enhanceControls } from './controls.js?v=20270102-1';
 export { enhanceControls };
 import { getCenter, requirements, route, distance } from './data.js';
 export const $ = s => document.querySelector(s);
@@ -24,7 +24,7 @@ export function view(title, html, handlers = {}, opts = {}) { clearTimeout(close
 } guard = opts.guard || null; activeHandlers = handlers; content.innerHTML = '<div class="panel-page">' + (opts.above || '') + '<h2 id="dialog-title" tabindex="-1">' + esc(title) + '</h2>' + html + '<p class="error" id="dialog-error" role="alert"></p></div>'; content.scrollTop = 0; enhanceControls(content); fillIcons(content); document.dispatchEvent(new Event('ta:dialog-change')); $('#dialog-title').focus({ preventScroll: true }); }
 export function error(msg) { const target = $('#dialog-error'); target.textContent = msg; target.scrollIntoView({ block: 'nearest' }); }
 export function failure(e) { if (e?.name === 'ConstraintError')
-    return 'El dato ya está registrado o el horario acaba de ocuparse. Elige otra opción.'; return 'El servicio local está temporalmente no disponible. Revisa si el navegador permite guardar datos y vuelve a intentarlo.'; }
+    return 'El dato ya está registrado o el horario acaba de ocuparse. Elige otra opción.'; return 'No pudimos completar la operación. Revisa tu conexión y vuelve a intentarlo.'; }
 export function close(force = false) { if (guard && !force) {
     guard();
     return;
@@ -43,18 +43,21 @@ async function handle(kind, e) { const el = e.target.closest('[data-do]'); const
         return;
     e.target.dataset.busy = 'true';
     e.target.setAttribute('aria-busy','true');
-    for(const button of e.target.querySelectorAll('button[type=submit],button:not([type])')){if(!button.disabled){button.dataset.busyDisabled='1';button.disabled=true;}}
+    for(const button of e.target.querySelectorAll('button[type=submit],button:not([type])')){if(!button.disabled){button.dataset.busyDisabled='1';button.disabled=true;button.setAttribute('aria-busy','true');}}
 } try {
-    if (kind === 'click' && el)
-        await h[el.dataset.do]?.(el, e);
-    else if (kind !== 'click')
-        await h[kind]?.(e);
+    if (kind === 'click' && el) {
+        if(el.dataset.busy)return;
+        const wait=['save','confirm','logout','google','reset','consult'].includes(el.dataset.do);
+        if(wait){el.dataset.busy='1';el.disabled=true;el.setAttribute('aria-busy','true');}
+        try{if(wait)await new Promise(r=>setTimeout(r,300));await h[el.dataset.do]?.(el,e);}finally{if(wait){delete el.dataset.busy;el.disabled=false;el.removeAttribute('aria-busy');}}
+    }
+    else if (kind !== 'click'){if(kind==='submit')await new Promise(r=>setTimeout(r,350));await h[kind]?.(e);}
 }
 catch (err) {
     error(failure(err));
 }
 finally {
-    if (kind === 'submit'){delete e.target.dataset.busy;e.target.removeAttribute('aria-busy');for(const button of e.target.querySelectorAll('[data-busy-disabled]')){button.disabled=false;delete button.dataset.busyDisabled;}}
+    if (kind === 'submit'){delete e.target.dataset.busy;e.target.removeAttribute('aria-busy');for(const button of e.target.querySelectorAll('[data-busy-disabled]')){button.disabled=false;button.removeAttribute('aria-busy');delete button.dataset.busyDisabled;}}
 } }
 for (const event of ['submit', 'click', 'change', 'input'])
     content.addEventListener(event, e => handle(event, e));
