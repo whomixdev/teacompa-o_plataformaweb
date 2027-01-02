@@ -1,7 +1,7 @@
-import {routeMarkup,bindRoute} from './maps.js?v=20270102-1';
+import {routeMarkup,bindRoute} from './maps.js?v=20270102-2';
 import {facilities} from './facilities.js';
-import {esc,opt,enhanceControls} from './ui.js?v=20270102-1';
-import {dateLabel,dateRecommendation} from './ux-model.js?v=20270102-1';
+import {esc,opt,enhanceControls} from './ui.js?v=20270102-2';
+import {dateLabel,dateRecommendation} from './ux-model.js?v=20270102-2';
 import {photoMarkup,mapsDirections} from './site-media.js';
 import {daysAhead, distance} from './data.js';
 

@@ -1,4 +1,4 @@
-import {cloudEnabled,cloudVisits,saveCloudVisit,cloudChecklist,updateCloudVisit} from './cloud.js?v=20270102-1';
+import {cloudEnabled,cloudVisits,saveCloudVisit,cloudChecklist,updateCloudVisit} from './cloud.js?v=20270102-2';
 import { demo, demoKey, initialAppointment } from './data.js';
 const key = s => s.trim().toLowerCase();
 let ready;

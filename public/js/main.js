@@ -1,15 +1,15 @@
-import { fillIcons, icon } from './icons.js?v=20270102-1';
+import { fillIcons, icon } from './icons.js?v=20270102-2';
 import { facilities } from './facilities.js';
 import { insuranceOptions,coverageGuide } from './coverage.js';
 import { norm, distance } from './data.js';
-import { initSession, account, access } from './account.js?v=20270102-1';
-import { guide, routing, findSite, external, verification } from './guide.js?v=20270102-1';
-import { visits, saveAppointment } from './visits.js?v=20270102-1';
-import { report } from './report.js?v=20270102-1';
-import { initFeedback, showFeedbackForm, scrollToFeedback } from './feedback.js?v=20270102-1';
-import { $, opt, esc, view, state, enhanceControls, locate } from './ui.js?v=20270102-1';
-import { normalizeText, queryMatches, siteTypeIcon } from './ux-model.js?v=20270102-1';
-import { showDirectoryMap, releaseMap, focusDirectorySite } from './maps.js?v=20270102-1';
+import { initSession, account, access } from './account.js?v=20270102-2';
+import { guide, routing, findSite, external, verification } from './guide.js?v=20270102-2';
+import { visits, saveAppointment } from './visits.js?v=20270102-2';
+import { report } from './report.js?v=20270102-2';
+import { initFeedback, showFeedbackForm, scrollToFeedback } from './feedback.js?v=20270102-2';
+import { $, opt, esc, view, state, enhanceControls, locate } from './ui.js?v=20270102-2';
+import { normalizeText, queryMatches, siteTypeIcon } from './ux-model.js?v=20270102-2';
+import { showDirectoryMap, releaseMap, focusDirectorySite } from './maps.js?v=20270102-2';
 import { photoMarkup, locationMarkup, bindPhotoFallback, siteCoordinates } from './site-media.js';
 
 fillIcons();
